@@ -1,0 +1,17 @@
+#Lua Internals
+
+As I learn more about Lua internals I will make notes here.
+
+## Stack
+There are two stacks.
+The `Callinfo` stack tracks activation frames.
+There is the secondary stack `L->stack` that is just an array of `TValue*`. The callinfo objects index into this array.
+
+When a function is called - the stack is setup as follows:
+function reference -> parameters -> registers -> top
+
+So top is just past the registers needed by the function. 
+The number of registers is determined based on locals and temporaries.
+
+The base of the stack is set to just past the function reference - i.e. on the first parameter or register.
+All register addressing is done as offset from base - so `R(0)` is at `base+0` on the stack. 
