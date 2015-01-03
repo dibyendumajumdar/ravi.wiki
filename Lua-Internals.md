@@ -15,3 +15,5 @@ The number of registers is determined based on locals and temporaries.
 
 The base of the stack is set to just past the function reference - i.e. on the first parameter or register.
 All register addressing is done as offset from base - so `R(0)` is at `base+0` on the stack. 
+
+See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
