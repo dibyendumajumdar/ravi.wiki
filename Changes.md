@@ -1,5 +1,7 @@
 # Change Log
 
+### 05-Jan-2015
+Added various opcodes in opcodes.h. OP_RAVI opcode introduces a 64-bit instruction where the real opcode is stored in 10 bits - and a,b & c take up 16 bits each. 
 ### 02-Jan-2015
 Added opcode OP_UNMF to the VM - floating point unary minus. 
 ### 01-Jan-2015 
