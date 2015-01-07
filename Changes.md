@@ -1,5 +1,7 @@
 # Change Log
 
+### 06-Jan-2015 
+Added opcode implementation in lvm.c for add, sub, mul and div operations.
 ### 05-Jan-2015
 Added various opcodes in opcodes.h. OP_RAVI opcode introduces a 64-bit instruction where the real opcode is stored in 10 bits - and a,b & c take up 16 bits each. 
 ### 02-Jan-2015
