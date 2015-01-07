@@ -1,11 +1,14 @@
 # Change Log
 
+### 07-Jan-2015
+Added RAVI opcodes for eq, lt, le operators
+Enhanced parser to recognise local name:type syntax. But constants are not typed yet.
 ### 06-Jan-2015 
-Added opcode implementation in lvm.c for add, sub, mul and div operations.
+Added RAVI opcode implementation in lvm.c for add, sub, mul and div operations.
 ### 05-Jan-2015
 Added various opcodes in opcodes.h. OP_RAVI opcode introduces a 64-bit instruction where the real opcode is stored in 10 bits - and a,b & c take up 16 bits each. 
 ### 02-Jan-2015
-Added opcode OP_UNMF to the VM - floating point unary minus. 
+Added RAVI opcode UNMF to the VM - floating point unary minus. 
 ### 01-Jan-2015 
 Need to add more opcodes. So as a first step modified the `SIZE_OP` to 8 bits and adjusted `SIZE_B` and `SIZE_C` in lopcodes.h. 
 Also in luaconf.h change LUAI_FUNC to LUA_API so that we can write some test cases using internal routines.
