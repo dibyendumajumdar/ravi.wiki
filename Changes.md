@@ -1,5 +1,7 @@
 # Change Log
 
+### 09-Jan-2015 
+Went back to 32-bit instructions due to complexity of the 2-instruction approach.
 ### 07-Jan-2015
 Added RAVI opcodes for eq, lt, le operators
 Enhanced parser to recognise local name:type syntax. But constants are not typed yet.
