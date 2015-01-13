@@ -23,4 +23,5 @@ See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 * [Registers allocation and GC](http://lua-users.org/lists/lua-l/2013-02/msg00075.html)
 * [(MP) LuaJIT interpreter optmisations](http://www.reddit.com/r/programming/comments/badl2/luajit_2_beta_3_is_out_support_both_x32_x64/c0lrus0)
 * [(MP) Performance of Switch Based Dispatch](http://lua-users.org/lists/lua-l/2011-02/msg00742.html)
-* [(MP) Challeges for static compilation of dynamic langauges](http://lua-users.org/lists/lua-l/2009-06/msg00071.html)
+* [(MP) Challenges for static compilation of dynamic langauges](http://lua-users.org/lists/lua-l/2009-06/msg00071.html)
+* [(MP) VM Internals (bytecode format)](http://lua-users.org/lists/lua-l/2008-07/msg00651.html)
