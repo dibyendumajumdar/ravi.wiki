@@ -26,3 +26,4 @@ See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 * [(MP) Challenges for static compilation of dynamic langauges](http://lua-users.org/lists/lua-l/2009-06/msg00071.html)
 * [(MP) VM Internals (bytecode format)](http://lua-users.org/lists/lua-l/2008-07/msg00651.html)
 * [(RL) Upvalues in closures](http://lua-users.org/lists/lua-l/2008-09/msg00076.html)
+* [(LHF) Lua bytecode dump format](http://lua-users.org/lists/lua-l/2006-06/msg00205.html)
