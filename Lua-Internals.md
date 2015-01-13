@@ -17,3 +17,7 @@ The base of the stack is set to just past the function reference - i.e. on the f
 All register addressing is done as offset from base - so `R(0)` is at `base+0` on the stack. 
 
 See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
+
+## Internals Links
+
+[Registers allocation and GC](http://lua-users.org/lists/lua-l/2013-02/msg00075.html)
