@@ -18,8 +18,9 @@ All register addressing is done as offset from base - so `R(0)` is at `base+0` o
 
 See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 
-## Internals Links
+## Links
 
+* [(MP) Lua Code Reading Order](http://www.reddit.com/comments/63hth/ask_reddit_which_oss_codebases_out_there_are_so/c02pxbp)
 * [(RL) Registers allocation and GC](http://lua-users.org/lists/lua-l/2013-02/msg00075.html)
 * [(MP) LuaJIT interpreter optmisations](http://www.reddit.com/r/programming/comments/badl2/luajit_2_beta_3_is_out_support_both_x32_x64/c0lrus0)
 * [(MP) Performance of Switch Based Dispatch](http://lua-users.org/lists/lua-l/2011-02/msg00742.html)
