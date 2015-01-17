@@ -1,5 +1,9 @@
 # Change Log
 
+### 16-Jan-2015 
+Working on figuring out a way to coerce types after a function call. This is necessary due to dynamic nature of Lua - the return type of a function is not known at compilation time.
+### 11-Jan-2015
+Added the ability to generate code for local variables with type decorations (only int and double) for now, and support for type specific instructions to perform arithmetic operations; also added code to validate types to ensure that variables that are typed do not get assigned values of wrong type.
 ### 09-Jan-2015 
 Went back to 32-bit instructions due to complexity of the 2-instruction approach.
 ### 07-Jan-2015
