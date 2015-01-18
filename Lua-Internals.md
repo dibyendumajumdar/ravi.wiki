@@ -24,7 +24,7 @@ See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 
 The parser and code generator are arguably the most complex piece in the whole of Lua. The parser is one-pass - and generates code as it parses. That is, there is no AST build phase. This is primarily for efficiency it seems. The parser uses data structures on the stack - there are no heap allocated structures. Where needed the C stack itself is used to build structures - for example, as the assignment statement is parsed, there is recursion, and a stack based structure is built that links to structures in the call stack. 
 
-The main object used by the parser is the struct expdesc:
+The main object used by the parser is the `struct expdesc`:
 
 ```
 typedef struct expdesc {
@@ -46,6 +46,10 @@ typedef struct expdesc {
 ```
 
 The code is somewhat hard to follow as the `expdesc` objects go through various states and are also reused when needed. 
+
+As the parser generates code while parsing it needs to go back and patch the generated instructions when it has more information. For example when a function call is parsed the parser assumes that only 1 value is expected to be returned - but later this is patched when more information is available. The most common example is when the register where the value will be stored (operand A) is not known - in this case the parser later on updates this operand in the instruction. I believe jump statements have similar mechanics - however I have not yet gone through the details of these instructions.
+
+
 
 ## Links
 
