@@ -55,11 +55,7 @@ The state transitions for `expdesc` structure are as follows:
 
 expkind            | Description                            | State Transitions 
 ------------------ | ---------------------------------------| -----------------
-VVOID              | This is used to indicate the           | None
-                   | lack of value - e.g. function call     | 
-                   | with no arguments, the rhs of local    |
-                   | variable declaration, and empty table  |
-                   | constructor                            |
+VVOID              | This is used to indicate the lack of value - e.g. function call with no arguments, the rhs of local variable declaration, and empty table constructor  | None
 -------------------| ---------------------------------------|-------------------
 
 ## Links
