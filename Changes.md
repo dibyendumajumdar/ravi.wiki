@@ -1,5 +1,7 @@
 # Change Log
 
+### 17-Jan-2015
+Added opcodes for coercing values to expected types after a function call. Expanded the arithmetic opcodes to include MUL, DIV and SUB operations.
 ### 16-Jan-2015 
 Working on figuring out a way to coerce types after a function call. This is necessary due to dynamic nature of Lua - the return type of a function is not known at compilation time.
 ### 11-Jan-2015
