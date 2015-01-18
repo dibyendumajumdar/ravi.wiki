@@ -61,6 +61,80 @@ expkind            | Description                            | State Transitions
 `VLOCAL` | This is used when referencing local variables. `u.info` is set to the local variable's register. | The `VLOCAL` expression may transition to `VNONRELOC` although this doesn't change the `u.info` parameter.
 `VCALL` | This results from a function call. The `OP_CALL` instruction is referenced by `u.info` parameter and may be retrieved by calling `getcode(FuncState *, expdesc *)`. The `OP_CALL` instruction gets changed to `OP_TAILCALL` if the function call expression is the value of a `RETURN` statement. The instructions operand `C` gets updated when it is known the number of expected results from the function call. | In terms of transitions, the `VCALL` expression transitions to `VNONRELOC`. When this happens the result register in `VNONRELOC` (`u.info`) is set to the operand `A` in the `OP_CALL` instruction.
 
+## Examples of Parsing
+
+#### example 1 
+
+We investigate the simple code chunk below:
+
+```
+local i,j; j = i*j+i
+``` 
+
+The compiler allocates following local registers, constants and upvalues,
+
+```
+constants (0) for 0000007428FED950:
+locals (2) for 0000007428FED950:
+        0       i       2       5
+        1       j       2       5
+upvalues (1) for 0000007428FED950:
+        0       _ENV    1       0
+```
+
+Some of the parse steps are highlighted below.
+
+Reference to variable `i` which is located in register `0`.
+```
+simpleexpr e{p=0000007428E1F170, k=VLOCAL, register=0}
+```
+
+Reference to variable `j` located in register `1`.
+```
+subexpr -> simpleexpr e{p=0000007428E1F078, k=VLOCAL, register=1}
+```
+
+Now the MUL operator is applied so we get following. Note that the previously `VLOCAL` expression for `i` is now `VNONRELOC`.  
+
+```
+e{p=0000007428E1F170, k=VNONRELOC, register=0} MUL e{p=00000
+07428E1F078, k=VLOCAL, register=1}
+```
+
+Next code gets generated for the `MUL` operator and we can see that first expression is replaced by a `VRELOCABLE` expression. Note also that the `MUL` operator is encoded in the `VRELOCABLE` expression as instruction `1` which is decoded below. 
+
+```
+e{p=0000007428E1F170, k=VRELOCABLE, pc=1, i=(MUL A=0 B=0 C=1)}
+```
+
+Now a reference to `i` is again required:
+
+```
+simpleexpr e{p=0000007428E1F078, k=VLOCAL, register=0}
+```
+
+And the `ADD` operator must be applied to the result of the `MUL` operator and above. Notice that a temporary register `2` has been allocated to hold the result of the `MUL` operator, and also notice that as a result the `VRELOCABLE` has now changed to `VNONRELOC`.
+
+```
+e{p=0000007428E1F170, k=VNONRELOC, register=2} ADD e{p=00000
+07428E1F078, k=LOCAL, register=0}
+```
+
+Finally the result of the `ADD` expression gets encoded similarly.
+```
+e{p=0000007428E1F170, k=VRELOCABLE, pc=2, i=(ADD A=0 B=2 C=0)}
+```
+
+We therefore end up with following:
+```
+main <(string):0,0> (4 instructions at 0000007428FED950)
+0+ params, 3 slots, 1 upvalue, 2 locals, 0 constants, 0 functions
+        1       [1]     LOADNIL         0 1
+        2       [1]     MUL             2 0 1
+        3       [1]     ADD             1 2 0
+        4       [1]     RETURN          0 1
+```
+
 ## Links
 
 * [(MP) Lua Code Reading Order](http://www.reddit.com/comments/63hth/ask_reddit_which_oss_codebases_out_there_are_so/c02pxbp)
