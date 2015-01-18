@@ -84,48 +84,47 @@ upvalues (1) for 0000007428FED950:
 
 Some of the parse steps are highlighted below.
 
-Reference to variable `i` which is located in register `0`.
+Reference to variable `i` which is located in register `0`. The `p` here is the pointer address of `expdesc` object so you can see how the same object evolves.
 ```
-simpleexpr e{p=0000007428E1F170, k=VLOCAL, register=0}
+{p=0000007428E1F170, k=VLOCAL, register=0}
 ```
 
 Reference to variable `j` located in register `1`.
 ```
-subexpr -> simpleexpr e{p=0000007428E1F078, k=VLOCAL, register=1}
+{p=0000007428E1F078, k=VLOCAL, register=1}
 ```
 
 Now the MUL operator is applied so we get following. Note that the previously `VLOCAL` expression for `i` is now `VNONRELOC`.  
 
 ```
-e{p=0000007428E1F170, k=VNONRELOC, register=0} MUL e{p=00000
-07428E1F078, k=VLOCAL, register=1}
+{p=0000007428E1F170, k=VNONRELOC, register=0} MUL {p=0000007428E1F078, k=VLOCAL, register=1}
 ```
 
 Next code gets generated for the `MUL` operator and we can see that first expression is replaced by a `VRELOCABLE` expression. Note also that the `MUL` operator is encoded in the `VRELOCABLE` expression as instruction `1` which is decoded below. 
 
 ```
-e{p=0000007428E1F170, k=VRELOCABLE, pc=1, i=(MUL A=0 B=0 C=1)}
+{p=0000007428E1F170, k=VRELOCABLE, pc=1, instruction=(MUL A=0 B=0 C=1)}
 ```
 
 Now a reference to `i` is again required:
 
 ```
-simpleexpr e{p=0000007428E1F078, k=VLOCAL, register=0}
+{p=0000007428E1F078, k=VLOCAL, register=0}
 ```
 
 And the `ADD` operator must be applied to the result of the `MUL` operator and above. Notice that a temporary register `2` has been allocated to hold the result of the `MUL` operator, and also notice that as a result the `VRELOCABLE` has now changed to `VNONRELOC`.
 
 ```
-e{p=0000007428E1F170, k=VNONRELOC, register=2} ADD e{p=00000
-07428E1F078, k=LOCAL, register=0}
+{p=0000007428E1F170, k=VNONRELOC, register=2} ADD {p=0000007428E1F078, k=VLOCAL, register=0}
 ```
 
-Finally the result of the `ADD` expression gets encoded similarly.
+Next the result of the `ADD` expression gets encoded similarly to `MUL` earlier. As this is a `VRELOCABLE` expression it will be later on assigned a result register.
 ```
-e{p=0000007428E1F170, k=VRELOCABLE, pc=2, i=(ADD A=0 B=2 C=0)}
+{p=0000007428E1F170, k=VRELOCABLE, pc=2, instruction=(ADD A=0 B=2 C=0)}
 ```
 
-We therefore end up with following:
+Eventually above gets assigned a result register and becomes `VNONRELOC` (not shown here) - and so the final generated code looks like below.
+
 ```
 main <(string):0,0> (4 instructions at 0000007428FED950)
 0+ params, 3 slots, 1 upvalue, 2 locals, 0 constants, 0 functions
