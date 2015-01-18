@@ -49,7 +49,18 @@ The code is somewhat hard to follow as the `expdesc` objects go through various 
 
 As the parser generates code while parsing it needs to go back and patch the generated instructions when it has more information. For example when a function call is parsed the parser assumes that only 1 value is expected to be returned - but later this is patched when more information is available. The most common example is when the register where the value will be stored (operand A) is not known - in this case the parser later on updates this operand in the instruction. I believe jump statements have similar mechanics - however I have not yet gone through the details of these instructions.
 
+## State Transitions
 
+The state transitions for `expdesc` structure are as follows:
+
+expkind            | Description                            | State Transitions 
+------------------ | ---------------------------------------| -----------------
+VVOID              | This is used to indicate the           | None
+                   | lack of value - e.g. function call     | 
+                   | with no arguments, the rhs of local    |
+                   | variable declaration, and empty table  |
+                   | constructor                            |
+-------------------| ---------------------------------------|-------------------
 
 ## Links
 
