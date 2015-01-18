@@ -22,6 +22,31 @@ See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 * The parser is in [lparser.c](http://www.lua.org/source/5.2/lparser.c.html)
 * The code generator is in both above and [lcode.c](http://www.lua.org/source/5.2/lcode.c.html)
 
+The parser and code generator are arguably the most complex piece in the whole of Lua. The parser is one-pass - and generates code as it parses. That is, there is no AST build phase. This is primarily for efficiency it seems. The parser uses data structures on the stack - there are no heap allocated structures. Where needed the C stack itself is used to build structures - for example, as the assignment statement is parsed, there is recursion, and a stack based structure is built that links to structures in the call stack. 
+
+The main object used by the parser is the struct expdesc:
+
+```
+typedef struct expdesc {
+  expkind k;
+  union {
+    struct {  /* for indexed variables (VINDEXED) */
+      short idx;  /* index (R/K) */
+      lu_byte t;  /* table (register or upvalue) */
+      lu_byte vt;  /* whether 't' is register (VLOCAL) or upvalue (VUPVAL) */
+    } ind;
+    int info;  /* for generic use */
+    lua_Number nval;  /* for VKFLT */
+    lua_Integer ival;    /* for VKINT */
+  } u;
+  int t;  /* patch list of 'exit when true' */
+  int f;  /* patch list of 'exit when false' */
+  int ravi_type; /* RAVI change: type of the expression if known, else LUA_TNONE */
+} expdesc;
+```
+
+The code is somewhat hard to follow as the `expdesc` objects go through various states and are also reused when needed. 
+
 ## Links
 
 * [(MP) Lua Code Reading Order](http://www.reddit.com/comments/63hth/ask_reddit_which_oss_codebases_out_there_are_so/c02pxbp)
