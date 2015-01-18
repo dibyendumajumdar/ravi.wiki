@@ -18,6 +18,10 @@ All register addressing is done as offset from base - so `R(0)` is at `base+0` o
 
 See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 
+## Parsing and Code Generation
+* The parser is in [lparser.c](http://www.lua.org/source/5.2/lparser.c.html)
+* The code generator is in both above and [lcode.c](http://www.lua.org/source/5.2/lcode.c.html)
+
 ## Links
 
 * [(MP) Lua Code Reading Order](http://www.reddit.com/comments/63hth/ask_reddit_which_oss_codebases_out_there_are_so/c02pxbp)
