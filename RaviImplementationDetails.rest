@@ -1,0 +1,6 @@
+===========================
+Ravi Implementation Details
+===========================
+
+As I progress with Ravi I will document the design and implementation details here.
+
