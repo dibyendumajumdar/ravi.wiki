@@ -22,4 +22,4 @@ The parser needs to be enhanced to generate type specific instructions at variou
 
 3. Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. 
 
-4. The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. 
+4. The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Additionally invalid operations can be trapped at compile type - for example adding a numeric type to a string type.
