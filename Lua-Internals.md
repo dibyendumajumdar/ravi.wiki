@@ -165,18 +165,18 @@ expression parsing and register management.
 if you're going to try writing a patch yourself, i'd start
 by teaching yourself some basics about lua's virtual
 machine.  in particular, read lopcodes.h, and make sure you
-under what RK(), Kst() and ISK() mean.  
+under what `RK()`, `Kst()` and `ISK()` mean.  
 
 then read parser.h, and take a look at the glorious mess
-that is the expdesc structure.  there's an important hack
-here, which is that expressions of type VRELOCABLE are, by
+that is the `expdesc` structure.  there's an important hack
+here, which is that expressions of type `VRELOCABLE` are, by
 convention, references to instructions with argument A left
 undefined.  thus, they can be "discharged" into registers by
-calling SETARG_A() -- see lcode.c : discharge2reg ().
+calling `SETARG_A()` -- see lcode.c : `discharge2reg ()`.
 
 then, before messing with any code, edit llimits.h so that
-the lua_assert() macro is enabled inside your own debugging
-builds.  among other things, a nontrivial lua_assert() will
+the `lua_assert()` macro is enabled inside your own debugging
+builds.  among other things, a nontrivial `lua_assert()` will
 enable a collection of sanity checks related to register
 management.  if you're a neophyte parser hacker, you want
 these checks.
@@ -190,63 +190,63 @@ prove enlightening.  beyond that, i wish you luck :-)
 "discharging" takes an expression of arbitrary type, and
 converts it to one having particular properties.
 
-the lowest-level discharge function is discharge2vars (),
+the lowest-level discharge function is `discharge2vars ()`,
 which converts an expression into one of the two "result"
-types; either a VNONRELOC or a VRELOCABLE.
+types; either a `VNONRELOC` or a `VRELOCABLE`.
  
-if the variable in question is a VLOCAL, discharge2vars 
-will simply change the stored type to VNONRELOC.
+if the variable in question is a `VLOCAL`, `discharge2vars` 
+will simply change the stored type to `VNONRELOC`.
 
 much of lcode.c assumes that the it will be working with
 discharged expressions.  in particular, it assumes that if
-it encounters a VNONRELOC expression, and e->info < nactvar,
+it encounters a `VNONRELOC` expression, and `e->info < nactvar`,
 then the register referenced is a local, and therefore
 shouldn't be implicitly freed after use.
 
 #### local variables
 
-however, the relationship between nactvar and locals is
+however, the relationship between `nactvar` and locals is
 actually somewhat more complex -- as each local variable
 appearing in the code has a collection of data attached to
 it, data that's being accumulated and changed as the lexer
 moves through the source.
 
-fs->nlocvars stores the total number of named locals inside 
+`fs->nlocvars` stores the total number of named locals inside 
 the function -- recall that different local variables are
 allowed to overlap the same register, depending on which
 are in-scope at any particular time.
 
 the list of locals that are active at any given time is
-stored in ls->dyd -- a vector of stack references that grows
+stored in `ls->dyd` -- a vector of stack references that grows
 or shrinks as locals enter or leave scope.
 
 managing the lifetime of local variables involves several
-steps.  first, new locals are declared using new_localvar. 
-this sets their names and creates new  references in dyd. 
+steps.  first, new locals are declared using `new_localvar`. 
+this sets their names and creates new  references in `dyd`. 
 soon thereafter, the parser is expected  to call
-adjustlocalvar(ls,nvars), with nvars set to the number of
-new locals.  adjustlocalvar increments fs->nactvar by nvars,
+`adjustlocalvar(ls,nvars)`, with `nvars` set to the number of
+new locals.  `adjustlocalvar` increments `fs->nactvar` by `nvars`,
 and marks the startpc's of all the locals.
 
-note that neither new_localvar or adjustlocalvar ensures
+note that neither `new_localvar` or `adjustlocalvar` ensures
 that anything is actually inside the registers being labeled
 as locals.  failing to initialize said registers is an easy
 way to write memory access bugs (peter's original table
 unpack patch includes one such).  
 
-after adjustlocalvar is called, luaK_exp2nextreg() will no
+after `adjustlocalvar` is called, `luaK_exp2nextreg()` will no
 longer place new data inside the local's registers -- as
 they're no longer part of the temporary register stack.
 
 when the time comes to deactivate locals, that's done via
-removevars(tolevel).  tolevel is assumed to contain nactvars
+`removevars(tolevel)`.  `tolevel` is assumed to contain `nactvars`
 as it existed prior to entering the previous block.  thus,
 the number of locals to remove should simply be
-fs->nactvar-tolevel.  removevars(tolevel) will decrement
-nactvars down to tolevel. it also shrinks the dyd vector,
+`fs->nactvar-tolevel`.  `removevars(tolevel)` will decrement
+`nactvars` down to `tolevel`. it also shrinks the `dyd` vector,
 and marks the endpc's of all the removed locals.  
 
-except in between new_localvar and adjustlocalvar calls, i
+except in between `new_localvar` and `adjustlocalvar` calls, i
 believe that
 ```
 		fs->ls->dyd->actvar.n - fs->firstlocal == fs->nactvar
