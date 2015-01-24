@@ -17,10 +17,8 @@ stack
   |            local 1
   |            ...
   |            local n
-  |            temporary 1
-  |            ...
-  |            temporary n
-  |  top->
+  |  top->     
+  |  
   V
 ```
 So top is just past the registers needed by the function. 
