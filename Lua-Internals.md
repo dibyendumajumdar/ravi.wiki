@@ -159,24 +159,29 @@ As the parser generates code while parsing it needs to go back and patch the gen
 
 ## Handling of Stack during parsing
 Functions have a register window on the stack 
-the stack is represented in LexState->dyd.actvar (Dyndata) 
+the stack is represented in `LexState->dyd.actvar` (Dyndata) 
 structure (see llex.h). The register window of the function 
-starts from LexState->dyd.actvar.arr[firstlocal]. The 'active' local variables 
-of the function extend upto LexState->dyd.actvar.arr[nactvar-1]. Note that 
-when parsing a 'local' declaration statement the 'nactvar' is adjusted at the end of 
-the statement so that during parsing of the statement the 'nactvar'
-covers locals upto the start of the statement. This means that 
+starts from `LexState->dyd.actvar.arr[firstlocal]`. 
+
+The 'active' local variables 
+of the function extend up to `LexState->dyd.actvar.arr[nactvar-1]`. Note that 
+when parsing a `local` declaration statement the `nactvar` is adjusted at the end of 
+the statement so that during parsing of the statement the `nactvar`
+covers locals up to the start of the statement. This means that 
 local variables come into scope (become 'active') after the local statement ends.
 However, if the local statement defines a function then the variable becomes 'active'
 before the function body is parsed.
-A tricky thing to note is that while 'nactvar' is adjusted at the end of the 
-statement - the 'stack' as represented by LexState->dyd.actvar.arr is extended to the required 
-size as the local variables are created by new_localvar(). 
+
+A tricky thing to note is that while `nactvar` is adjusted at the end of the 
+statement - the 'stack' as represented by `LexState->dyd.actvar.arr` is extended to the required 
+size as the local variables are created by `new_localvar()`. 
+
 When a function is the topmost function being parsed, the 
-registers between LexState->dyd.actvar.arr[nactvar] and LexState->dyd.actvar.arr[freereg-1] 
+registers between `LexState->dyd.actvar.arr[nactvar]` and `LexState->dyd.actvar.arr[freereg-1]` 
 are used by the parser for evaluating expressions - i.e. these are part of the 
 local registers available to the function 
-Note that function parameters are handled as locals 
+
+Note that function parameters are handled as locals.
   
 Example of what all this means: 
   
@@ -246,32 +251,6 @@ A rough debug trace of the above gives:
    end
 ```
 ## Notes on Parser by Sven Olsen 
-so, in my experience, the hard thing about writing parser
-patches is understanding the rather odd dance between
-expression parsing and register management.
-
-if you're going to try writing a patch yourself, i'd start
-by teaching yourself some basics about lua's virtual
-machine.  in particular, read lopcodes.h, and make sure you
-under what `RK()`, `Kst()` and `ISK()` mean.  
-
-then read parser.h, and take a look at the glorious mess
-that is the `expdesc` structure.  there's an important hack
-here, which is that expressions of type `VRELOCABLE` are, by
-convention, references to instructions with argument A left
-undefined.  thus, they can be "discharged" into registers by
-calling `SETARG_A()` -- see lcode.c : `discharge2reg ()`.
-
-then, before messing with any code, edit llimits.h so that
-the `lua_assert()` macro is enabled inside your own debugging
-builds.  among other things, a nontrivial `lua_assert()` will
-enable a collection of sanity checks related to register
-management.  if you're a neophyte parser hacker, you want
-these checks.
-
-what follows are  my own notes on register maintenance --
-depending on what you're trying to do, they may or may not
-prove enlightening.  beyond that, i wish you luck :-)
 
 #### "discharging" expressions
   
