@@ -253,34 +253,34 @@ believe that
 ```
 #### temporary registers
 
-freereg is used to manage the temporary register stack --
-registers between [fs->nactvars,fs->freereg) are assumed to
+`freereg` is used to manage the temporary register stack --
+registers between [`fs->nactvars,fs->freereg`) are assumed to
 belong to expressions currently being stored by the parser.
 
-fs->freereg is incremented explicitly by calls to
-luaK_reserveregs, or implicitly, inside luaK_exp2nextreg.
-it's decremented whenever a freereg(r) is called on a
+`fs->freereg` is incremented explicitly by calls to
+`luaK_reserveregs`, or implicitly, inside `luaK_exp2nextreg`.
+it's decremented whenever a `freereg(r)` is called on a
 register in the temporary stack (i.e., a register for which
-r >= fs->nactvar).
+`r >= fs->nactvar`).
 
-the temporary register stack is cleared when leaveblock() is
-called, by setting fs->freereg=fs->nactvar.  it's  also
+the temporary register stack is cleared when `leaveblock()` is
+called, by setting `fs->freereg=fs->nactvar`.  it's  also
 partially cleared in other places -- for example,  inside
 the evaluation of table constructors.
 
-note that freereg just pops the top of the stack if r does
+note that `freereg` just pops the top of the stack if r does
 not appear to be a local -- thus it doesn't necessarily,
 free r. one of the important sanity checks that you'll get
-by enabling lua_assert() checks that the register being
+by enabling `lua_assert()` checks that the register being
 freed is also the top of the stack.
 
 when writing parser patches, it's your job to ensure  that
 the registers that you've reserved are freed in an
 appropriate order.
 
-when a VINDEXED expression is discharged,  freereg() will be
+when a `VINDEXED` expression is discharged,  `freereg()` will be
 called on both the table and the index register.  otherwise,
-freereg is only called from freeexp() -- which gets
+`freereg` is only called from `freeexp()` -- which gets
 triggered anytime an expression has been "used up";
 typically, anytime it's been transformed into another
 expression.
