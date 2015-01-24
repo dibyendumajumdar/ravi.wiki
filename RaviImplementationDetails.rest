@@ -4,3 +4,11 @@ Ravi Implementation Details
 
 As I progress with Ravi I will document the design and implementation details here.
 
+Type Information
+----------------
+Obviously the basic first step is to add type information to Lua. After a false start, I have done following:
+
+1. Enhance ``LocVar`` structure to hold type information. As the parser progresses it create a vector of ``LocVar`` for each function containing a list of local variables. 
+
+2. Enhance the ``expdesc`` structure to hold the type of an expression. The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. 
+  
