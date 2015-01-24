@@ -134,7 +134,7 @@ The parser and code generator are arguably the most complex piece in the whole o
 
 The main object used by the parser is the `struct expdesc`:
 
-```
+```C
 typedef struct expdesc {
   expkind k;
   union {
