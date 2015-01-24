@@ -1,5 +1,8 @@
 # Change Log
 
+### 24-Jan-2015
+More fixes for how we identify the types for variable in local declaration statements.
+
 ### 21-Jan-2015 
 Fixed an issue with type identification of registers - as Lua code can have declarations mixed with executable code, a reference to a local variable needs to be checked against the code range where the variable is 'visible'. The code that checks for the type of a register was missing this check and hence incorrectly identifying the type.
 Also added ability to control and generate debug messages at run time - focus is on parser and code generation.
