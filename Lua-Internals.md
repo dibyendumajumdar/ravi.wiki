@@ -158,8 +158,8 @@ The code is somewhat hard to follow as the `expdesc` objects go through various 
 As the parser generates code while parsing it needs to go back and patch the generated instructions when it has more information. For example when a function call is parsed the parser assumes that only 1 value is expected to be returned - but later this is patched when more information is available. The most common example is when the register where the value will be stored (operand A) is not known - in this case the parser later on updates this operand in the instruction. I believe jump statements have similar mechanics - however I have not yet gone through the details of these instructions.
 
 ## Handling of Stack during parsing
-Functions have a register window on the stack 
-the stack is represented in `LexState->dyd.actvar` (Dyndata) 
+Functions have a register window on the stack.
+The stack is represented in `LexState->dyd.actvar` (Dyndata) 
 structure (see llex.h). The register window of the function 
 starts from `LexState->dyd.actvar.arr[firstlocal]`. 
 
