@@ -20,7 +20,7 @@ See http://homepages.dcc.ufmg.br/~anolan/research/luanua:start.
 
 A description of the stack and registers from Mike Pall on Lua mailing list is reproduced below.
 
-### Mike Pall 
+### Sliding Register Window - by Mike Pall 
 The Lua 5 VM employs a sliding register window on top of a stack. Frames
 (named CallInfo aka 'ci' in the source) occupy different (overlapping)
 ranges on the stack. Successive frames are positioned exactly over the
