@@ -8,8 +8,21 @@ The `Callinfo` stack tracks activation frames.
 There is the secondary stack `L->stack` that is an array of `TValue` objects. The `Callinfo` objects index into this array. Registers are basically slots in the `L->stack` array.
 
 When a function is called - the stack is setup as follows:
-function reference -> parameters -> registers -> top
-
+```
+stack
+  |            function reference
+  |  base->    parameter 1
+  |            ... 
+  |            parameter n
+  |            local 1
+  |            ...
+  |            local n
+  |            temporary 1
+  |            ...
+  |            temporary n
+  |  top->
+  V
+```
 So top is just past the registers needed by the function. 
 The number of registers is determined based on locals and temporaries.
 
