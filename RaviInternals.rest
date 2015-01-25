@@ -8,9 +8,9 @@ Type Information
 ----------------
 Obviously the basic first step is to add type information to Lua. After a false start, I have done following:
 
-1. Enhance ``LocVar`` structure to hold type information. As the parser progresses it create a vector of ``LocVar`` for each function containing a list of local variables. 
+1. As the parser progresses it create a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure to hold type information.  
 
-2. Enhance the ``expdesc`` structure to hold the type of an expression. The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. 
+2. The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. I have enhanced the ``expdesc`` structure to hold the type of an expression.  
   
 Parser Enhancements
 -------------------
