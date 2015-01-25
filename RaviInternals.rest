@@ -16,10 +16,16 @@ Parser Enhancements
 -------------------
 The parser needs to be enhanced to generate type specific instructions at various points. 
 
-1. First enhancement needed is when local variable declarations are parsed. We need to allow the type to be defined for each variable and ensure that any assignments are type-checked. This is somewhat complex process, due to the fact that assignments can be expressions involving function calls. The last function call is treated as a variable assignment - i.e. all trailing variables are assumed to be assigned values from the function call - if not the variables are set to nil. In the case of simple expressions - i.e. not function calls, we check that the type of the expression matches the type of the variable. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types.
+First enhancement needed is when local variable declarations are parsed. We need to allow the type to be defined for each variable and ensure that any assignments are type-checked. This is somewhat complex process, due to the fact that assignments can be expressions involving function calls. The last function call is treated as a variable assignment - i.e. all trailing variables are assumed to be assigned values from the function call - if not the variables are set to nil by default. 
 
-2. Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
+In the case of simple expressions - i.e. not function calls, we check that the type of the expression matches the type of the variable. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types. Any left over variables that are not assigned values, are set to 0 if they are of int or double type, else they are set to nil as per Lua's default behavior.
 
-3. Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. 
+Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
 
-4. The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Additionally invalid operations can be trapped at compile type - for example adding a numeric type to a string type.
+Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. 
+
+The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Additionally invalid operations can be trapped at compile type - for example adding a numeric type to a string type.
+
+VM Enhancements
+---------------
+A number of new opcodes are introduced to allow type specific operations.
