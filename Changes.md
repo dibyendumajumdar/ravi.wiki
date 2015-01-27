@@ -1,5 +1,8 @@
 # Change Log
 
+### 26-Jan-2015
+Started work on supporting array type. Right now working on enhancing the table type to support specialized array operations. 
+
 ### 24-Jan-2015
 More fixes for how we identify the types for variable in local declaration statements. int and double variables initialized to 0 using new opcodes LOADIZ and LOADFZ. Also changed the type identification referred to below to use the 'nactvar' instead of relying on 'startpc'.
 
