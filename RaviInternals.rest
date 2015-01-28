@@ -6,9 +6,42 @@ As I progress with Ravi I will document the design and implementation details he
 
 Type Information
 ----------------
-Obviously the basic first step is to add type information to Lua. After a false start, I have done following:
+The basic first step is to add type information to Lua. After a false start, I have done following:
 
-1. As the parser progresses it create a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure to hold type information.  
+1. As the parser progresses it creates a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure in ``lobject.h`` to hold type information.
+
+::
+
+  /* Following are the types we will use
+  ** use in parsing. The rationale for types is
+  ** performance - as of now these are the only types that
+  ** we care about from a performance point of view - if any
+  ** other types appear then they are all treated as ANY
+  **/
+  typedef enum {
+    RAVI_TANY,      /* Lua dynamic type */
+    RAVI_TNUMINT,   /* integer number */
+    RAVI_TNUMFLT,   /* floating point number */
+    RAVI_TARRAYINT, /* array of ints */
+    RAVI_TARRAYFLT,  /* array of doubles */
+    RAVI_TFUNCTION,
+    RAVI_TTABLE,
+    RAVI_TSTRING,
+    RAVI_TNIL,
+    RAVI_TBOOLEAN
+  } ravitype_t;
+
+  /*
+  ** Description of a local variable for function prototypes
+  ** (used for debug information)
+  */
+  typedef struct LocVar {
+    TString *varname;
+    int startpc;  /* first point where variable is active */
+    int endpc;    /* first point where variable is dead */
+    ravitype_t ravi_type; /* RAVI type of the variable - RAVI_TANY if unknown */
+  } LocVar;
+
 
 2. The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. I have enhanced the ``expdesc`` structure to hold the type of an expression.  
   
