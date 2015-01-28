@@ -1,5 +1,8 @@
 # Change Log
 
+### 27-Jan-2015
+Added new op codes for creating int and double arrays. Made changes to the parser to recognize array declarations. Made changes to VM to handle array types. TODO - need to initialize array variables. Need to allow set a typed variable to a value of array element if types are same. Need to ensure that user cannot subvert the array type. Need to set extra elements to nil to ensure compatibility.
+
 ### 26-Jan-2015
 Started work on supporting array type. Right now working on enhancing the table type to support specialized array operations. 
 
