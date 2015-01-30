@@ -1,5 +1,8 @@
 # Change Log
 
+### 29-Jan-2015
+Removed some arithmetic operators as they were redundant. Added ADDFIRN and ADDIIRN for when the constant is small and can be set to operand C. More such cleanup needed for SUB & MUL operators.
+
 ### 28-Jan-2015
 More changes to support array types. Also better support for inferring types in fornum statements.
 
