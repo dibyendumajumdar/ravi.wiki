@@ -81,3 +81,10 @@ The expression evaluation process must be modified so that type information is r
 VM Enhancements
 ---------------
 A number of new opcodes are introduced to allow type specific operations.
+
+Currently there are specialized versions of ADD, SUB, MUL and DIV operations.
+The ADD and MUL operations are similarly implemented. Both allow a second operand to be encoded directly in the ``C`` operand - when the value is a constant in the range [0,127]. 
+
+One thing to note is that apart from division if an operation involves constants it is folded by Lua. Divisions are treated specially - if a constant is ``0`` then an expression involving the ``0`` is not folded, even when it is a numerator. Also worth noting is that DIV operator results in a float; you have to use IDIV to get an integer result - this is triggered in Lua 5.3 when the ``//`` operator is used. 
+
+A divide by zero when using integers causes a run time error, whereas for floating point operation the result is NaN. 
