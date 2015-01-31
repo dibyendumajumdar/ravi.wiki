@@ -72,6 +72,10 @@ First enhancement needed is when local variable declarations are parsed. We need
 
 In the case of simple expressions - i.e. not function calls, we check that the type of the expression matches the type of the variable. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types. Any left over variables that are not assigned values, are set to 0 if they are of int or double type, else they are set to nil as per Lua's default behavior.
 
+Local declarations are further complicated by the fact that until the declaration is complete the variable does not come in scope. So the type checking has to be done carefully. 
+
+Array declarations are handled by rewriting the OP_NEWTABLE instruction. When an initializer with values is present then we need to find the relevant instruction by looking for the OP_NEWTABLE instruction that assigns to the register allocated to the local variable.    
+
 Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
 
 Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. 
@@ -82,9 +86,9 @@ VM Enhancements
 ---------------
 A number of new opcodes are introduced to allow type specific operations.
 
-Currently there are specialized versions of ADD, SUB, MUL and DIV operations.
-The ADD and MUL operations are similarly implemented. Both allow a second operand to be encoded directly in the ``C`` operand - when the value is a constant in the range [0,127]. 
+Currently there are specialized versions of ``ADD``, ``SUB``, ``MUL`` and ``DIV`` operations. This will be extended to cover additional operators such as ``IDIV``.
+The ``ADD`` and ``MUL`` operations are implemented in a similar way. Both allow a second operand to be encoded directly in the ``C`` operand - when the value is a constant in the range [0,127]. 
 
-One thing to note is that apart from division if an operation involves constants it is folded by Lua. Divisions are treated specially - if a constant is ``0`` then an expression involving the ``0`` is not folded, even when it is a numerator. Also worth noting is that DIV operator results in a float; you have to use IDIV to get an integer result - this is triggered in Lua 5.3 when the ``//`` operator is used. 
+One thing to note is that apart from division if an operation involves constants it is folded by Lua. Divisions are treated specially - an expression involving the ``0`` constant is not folded, even when the ``0`` is a numerator. Also worth noting is that DIV operator results in a float even when two integers are divided; you have to use ``IDIV`` to get an integer result - this opcode triggered in Lua 5.3 when the ``//`` operator is used. 
 
 A divide by zero when using integers causes a run time error, whereas for floating point operation the result is NaN. 
