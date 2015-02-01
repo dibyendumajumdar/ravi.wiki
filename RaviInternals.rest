@@ -44,7 +44,7 @@ As the parser progresses it creates a vector of ``LocVar`` for each function con
 
 The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. I have enhanced the ``expdesc`` structure to hold the type of an expression.  
 
-::
+.. code :: C
 
    typedef struct expdesc {
      expkind k;
@@ -74,7 +74,7 @@ First enhancement needed is when local variable declarations are parsed. We need
 
 The entry point for parsing a local statement is ``localstat()`` in ``lparser.c``. This function has been enhanced to parse the type annotations supported by Ravi. The modified function is shown below.
 
-::
+.. code :: C
 
   static void localstat (LexState *ls) {
     /* stat -> LOCAL NAME {',' NAME} ['=' explist] */
@@ -121,7 +121,7 @@ The do-while loop is responsible for parsing the variable names and the type ann
 
 The next bit of change is how the expressions are handled following the ``=`` symbol. The previously built ``vars`` array is passed to a modified version of ``explist()`` called ``localvar_explist()``. This handles the parsing of expressions and then ensuring that each expression matches the type of the variable where known. The ``localvar_explist()`` function is shown next.
 
-::
+.. code :: C
 
   static int localvar_explist(LexState *ls, expdesc *v, int *vars, int nvars) {
     /* explist -> expr { ',' expr } */
@@ -143,7 +143,7 @@ The next bit of change is how the expressions are handled following the ``=`` sy
 
 The main changes compared to ``explist()`` are the calls to ``ravi_typecheck()``. Note that the array ``vars`` is passed to the ``ravi_typecheck()`` function along with the current variable index in ``n``. The ``ravi_typecheck()`` function is reproduced below.
 
-::
+.. code :: C
 
   static void ravi_typecheck(LexState *ls, expdesc *v, int *vars, int nvars, int n)
   {
@@ -190,7 +190,8 @@ The main changes compared to ``explist()`` are the calls to ``ravi_typecheck()``
          * separate OP_MOVE instruction is necessary. So that means that
          * we need to coerce the return values in situ.
          */
-        Instruction *pc = &getcode(ls->fs, v); /* Obtain the instruction for OP_CALL */
+        /* Obtain the instruction for OP_CALL */
+        Instruction *pc = &getcode(ls->fs, v); 
         lua_assert(GET_OPCODE(*pc) == OP_CALL);
         int a = GETARG_A(*pc); /* function return values 
                                   will be placed from register pointed 
