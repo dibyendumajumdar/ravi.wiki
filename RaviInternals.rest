@@ -427,7 +427,85 @@ Note the handling of ``VNONRELOC`` case.
 
 Expression Parsing
 ------------------
-The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Additionally invalid operations can be trapped at compile type - for example adding a numeric type to a string type.
+The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Essentially this means keeping the ``ravi_type`` correct.
+
+Additionally when arithmetic operations take place two things need to happen: a) specialized opcodes need to be emitted and b) the type of the resulting expression needs to be set.
+
+.. code :: C
+
+  static void codeexpval (FuncState *fs, OpCode op,
+                        expdesc *e1, expdesc *e2, int line) {
+    lua_assert(op >= OP_ADD);
+    if (op <= OP_BNOT && constfolding(fs, getarithop(op), e1, e2))
+      return;  /* result has been folded */
+    else {
+      int o1, o2;
+      int isbinary = 1;
+      /* move operands to registers (if needed) */
+      if (op == OP_UNM || op == OP_BNOT || op == OP_LEN) {  /* unary op? */
+        o2 = 0;  /* no second expression */
+        o1 = luaK_exp2anyreg(fs, e1);  /* cannot operate on constants */
+        isbinary = 0;
+      }
+      else {  /* regular case (binary operators) */
+        o2 = luaK_exp2RK(fs, e2);  /* both operands are "RK" */
+        o1 = luaK_exp2RK(fs, e1);
+      }
+      if (o1 > o2) {  /* free registers in proper order */
+        freeexp(fs, e1);
+        freeexp(fs, e2);
+      }
+      else {
+        freeexp(fs, e2);
+        freeexp(fs, e1);
+      }
+  #if RAVI_ENABLED
+      if (op == OP_ADD && 
+        (e1->ravi_type == RAVI_TNUMFLT || e1->ravi_type == RAVI_TNUMINT) &&
+        (e2->ravi_type == RAVI_TNUMFLT || e2->ravi_type == RAVI_TNUMINT))
+        generate_binarithop(fs, e1, e2, o1, o2, 0);
+      else if (op == OP_MUL &&
+        (e1->ravi_type == RAVI_TNUMFLT || e1->ravi_type == RAVI_TNUMINT) &&
+        (e2->ravi_type == RAVI_TNUMFLT || e2->ravi_type == RAVI_TNUMINT))
+        generate_binarithop(fs, e1, e2, o1, o2, OP_RAVI_MULFF - OP_RAVI_ADDFF);
+
+      /* todo optimize the SUB opcodes when constant is small */
+      else if (op == OP_SUB && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMFLT) {
+        e1->u.info = luaK_codeABC(fs, OP_RAVI_SUBFF, 0, o1, o2); 
+      }
+      else if (op == OP_SUB && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMINT) {
+        e1->u.info = luaK_codeABC(fs, OP_RAVI_SUBFI, 0, o1, o2); 
+      }
+      /* code omitted here  .... */
+      else {
+  #endif
+        e1->u.info = luaK_codeABC(fs, op, 0, o1, o2);  /* generate opcode */
+  #if RAVI_ENABLED
+      }
+  #endif
+      e1->k = VRELOCABLE;  /* all those operations are relocable */
+      if (isbinary) {
+        if ((op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV) &&
+          e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMFLT)
+          e1->ravi_type = RAVI_TNUMFLT;
+        else if ((op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV) 
+          && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMINT)
+          e1->ravi_type = RAVI_TNUMFLT;
+        else if ((op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV) 
+          && e1->ravi_type == RAVI_TNUMINT && e2->ravi_type == RAVI_TNUMFLT)
+          e1->ravi_type = RAVI_TNUMFLT;
+        else if ((op == OP_ADD || op == OP_SUB || op == OP_MUL) 
+          && e1->ravi_type == RAVI_TNUMINT && e2->ravi_type == RAVI_TNUMINT)
+          e1->ravi_type = RAVI_TNUMINT;
+        else if ((op == OP_DIV) 
+          && e1->ravi_type == RAVI_TNUMINT && e2->ravi_type == RAVI_TNUMINT)
+          e1->ravi_type = RAVI_TNUMFLT;
+        else
+          e1->ravi_type = RAVI_TANY;
+      }
+      luaK_fixline(fs, line);
+    }
+  } 
 
 VM Enhancements
 ===============
