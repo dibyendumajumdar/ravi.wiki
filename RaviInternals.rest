@@ -10,7 +10,7 @@ The basic first step is to add type information to Lua. After a false start, I h
 
 As the parser progresses it creates a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure in ``lobject.h`` to hold type information.
 
-::
+.. code :: C
 
   /* Following are the types we will use
   ** use in parsing. The rationale for types is
