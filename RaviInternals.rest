@@ -65,7 +65,26 @@ The ``expdesc`` structure is used by the parser to hold nodes in the expression 
    } expdesc;
 
 Note the addition of type information in two places. Firstly at the ``expdesc`` level which identifies the type of the ``expdesc``. Secondly in the `ind` structure - the ``key_type`` is used to track the type of the key that will be used to index into a table. 
-  
+
+The table structure has been enhanced to hold additional information for array usage.
+
+.. code :: C
+
+  typedef struct Table {
+    CommonHeader;
+    lu_byte flags;  /* 1<<p means tagmethod(p) is not present */
+    lu_byte lsizenode;  /* log2 of size of 'node' array */
+    unsigned int sizearray;  /* size of 'array' array */
+    TValue *array;  /* array part */
+    Node *node;
+    Node *lastfree;  /* any free position is before this position */
+    struct Table *metatable;
+    GCObject *gclist;
+    ravitype_t ravi_array_type; /* RAVI specialization */
+    unsigned int ravi_array_len; /* RAVI len specialization */
+  } Table;
+
+
 Parser Enhancements
 -------------------
 The parser needs to be enhanced to generate type specific instructions at various points. 
