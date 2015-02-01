@@ -140,6 +140,48 @@ The entry point for parsing a local statement is ``localstat()`` in ``lparser.c`
 
 The do-while loop is responsible for parsing the variable names and the type annotations. As each variable name is parsed we detect if there is a type annotation, if and if present the type is recorded in the array ``vars``. 
 
+The type of the variable is also passed to ``new_localvar()`` which records this in the ``LocVar`` structure associated with the variable.
+
+.. code :: C
+  
+  static int registerlocalvar (LexState *ls, TString *varname, int ravi_type) {
+    FuncState *fs = ls->fs;
+    Proto *f = fs->f;
+    int oldsize = f->sizelocvars;
+    luaM_growvector(ls->L, f->locvars, fs->nlocvars, f->sizelocvars,
+                  LocVar, SHRT_MAX, "local variables");
+    while (oldsize < f->sizelocvars) {
+      /* RAVI change initialize */
+      f->locvars[oldsize].startpc = -1;
+      f->locvars[oldsize].endpc = -1;
+      f->locvars[oldsize].ravi_type = RAVI_TANY;
+      f->locvars[oldsize++].varname = NULL;
+    }
+    f->locvars[fs->nlocvars].varname = varname;
+    f->locvars[fs->nlocvars].ravi_type = ravi_type;
+    luaC_objbarrier(ls->L, f, varname);
+    return fs->nlocvars++;
+  }
+
+  /* create a new local variable in function scope, and set the
+   * variable type (RAVI - added type tt) */
+  static void new_localvar (LexState *ls, TString *name, ravitype_t tt) {
+    FuncState *fs = ls->fs;
+    Dyndata *dyd = ls->dyd;
+    /* register variable and get its index */
+    /* RAVI change - record type info for local variable */
+    int i = registerlocalvar(ls, name, tt);
+    checklimit(fs, dyd->actvar.n + 1 - fs->firstlocal,
+                  MAXVARS, "local variables");
+    luaM_growvector(ls->L, dyd->actvar.arr, dyd->actvar.n + 1,
+                  dyd->actvar.size, Vardesc, MAX_INT, "local variables");
+    /* variable will be placed at stack position dyd->actvar.n */
+    dyd->actvar.arr[dyd->actvar.n].idx = cast(short, i);
+    DEBUG_VARS(raviY_printf(fs, "new_localvar -> registering %v fs->f->locvars[%d] at ls->dyd->actvar.arr[%d]\n", &fs->f->locvars[i], i, dyd->actvar.n));
+    dyd->actvar.n++;
+    DEBUG_VARS(raviY_printf(fs, "new_localvar -> ls->dyd->actvar.n set to %d\n", dyd->actvar.n));
+  }
+
 The next bit of change is how the expressions are handled following the ``=`` symbol. The previously built ``vars`` array is passed to a modified version of ``explist()`` called ``localvar_explist()``. This handles the parsing of expressions and then ensuring that each expression matches the type of the variable where known. The ``localvar_explist()`` function is shown next.
 
 .. code :: C
