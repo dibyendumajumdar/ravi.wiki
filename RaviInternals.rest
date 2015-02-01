@@ -6,7 +6,7 @@ As I progress with Ravi I will document the design and implementation details he
 
 Type Information
 ================
-The basic first step is to add type information to Lua. After a false start, I have done following:
+The basic first step is to add type information to Lua. 
 
 As the parser progresses it creates a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure in ``lobject.h`` to hold type information.
 
