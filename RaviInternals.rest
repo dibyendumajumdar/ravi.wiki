@@ -507,6 +507,53 @@ Additionally when arithmetic operations take place two things need to happen: a)
     }
   } 
 
+When expression reference indexed variables, i.e., tables, we need to emit specialized opcodes if the table is an array. This is done in ``luaK_dischargevars()``.
+
+.. code :: C
+
+  void luaK_dischargevars (FuncState *fs, expdesc *e) {
+    switch (e->k) {
+      case VLOCAL: {
+        e->k = VNONRELOC;
+        DEBUG_EXPR(raviY_printf(fs, "luaK_dischargevars (VLOCAL->VNONRELOC) %e\n", e));
+        break;
+      }
+      case VUPVAL: {
+        e->u.info = luaK_codeABC(fs, OP_GETUPVAL, 0, e->u.info, 0);
+        e->k = VRELOCABLE;
+        DEBUG_EXPR(raviY_printf(fs, "luaK_dischargevars (VUPVAL->VRELOCABLE) %e\n", e));
+        break;
+      }
+      case VINDEXED: {
+        OpCode op = OP_GETTABUP;  /* assume 't' is in an upvalue */
+        freereg(fs, e->u.ind.idx);
+        if (e->u.ind.vt == VLOCAL) {  /* 't' is in a register? */
+          freereg(fs, e->u.ind.t);
+          /* table access - set specialized op codes if array types are detected */
+          if (e->ravi_type == RAVI_TARRAYFLT && e->u.ind.key_type == RAVI_TNUMINT)
+            op = OP_RAVI_GETTABLE_AF;
+          else if (e->ravi_type == RAVI_TARRAYINT && e->u.ind.key_type == RAVI_TNUMINT)
+            op = OP_RAVI_GETTABLE_AI;
+          else
+            op = OP_GETTABLE;
+          if (e->ravi_type == RAVI_TARRAYFLT || e->ravi_type == RAVI_TARRAYINT)
+            /* set the type of resulting expression */
+            e->ravi_type = e->ravi_type == RAVI_TARRAYFLT ? RAVI_TNUMFLT : RAVI_TNUMINT;
+        }
+        e->u.info = luaK_codeABC(fs, op, 0, e->u.ind.t, e->u.ind.idx);
+        e->k = VRELOCABLE;
+        DEBUG_EXPR(raviY_printf(fs, "luaK_dischargevars (VINDEXED->VRELOCABLE) %e\n", e));
+        break;
+      }
+      case VVARARG:
+      case VCALL: {
+        luaK_setoneret(fs, e);
+        break;
+      }
+      default: break;  /* there is one value available (somewhere) */
+    }
+  }
+
 VM Enhancements
 ===============
 A number of new opcodes are introduced to allow type specific operations.
