@@ -208,14 +208,19 @@ The main changes compared to ``explist()`` are the calls to ``ravi_typecheck()``
           /* do we need to convert ? */
           if ((vars[i] == RAVI_TNUMFLT || vars[i] == RAVI_TNUMINT))
             /* code an instruction to convert in place */
-            luaK_codeABC(ls->fs, vars[i] == RAVI_TNUMFLT ? OP_RAVI_TOFLT : OP_RAVI_TOINT, 
+            luaK_codeABC(ls->fs, 
+                         vars[i] == RAVI_TNUMFLT ? 
+                                    OP_RAVI_TOFLT : OP_RAVI_TOINT, 
                          a+(i-n), 0, 0);
           else if ((vars[i] == RAVI_TARRAYFLT || vars[i] == RAVI_TARRAYINT))
             /* code an instruction to convert in place */
-            luaK_codeABC(ls->fs, vars[i] == RAVI_TARRAYFLT ? OP_RAVI_TOARRAYF : OP_RAVI_TOARRAYI, 
+            luaK_codeABC(ls->fs, 
+                         vars[i] == RAVI_TARRAYFLT ? 
+                                    OP_RAVI_TOARRAYF : OP_RAVI_TOARRAYI, 
                          a + (i - n), 0, 0);
       }
-      else if ((vars[n] == RAVI_TNUMFLT || vars[n] == RAVI_TNUMINT) && v->k == VINDEXED) {
+      else if ((vars[n] == RAVI_TNUMFLT || vars[n] == RAVI_TNUMINT) && 
+               v->k == VINDEXED) {
         if (vars[n] == RAVI_TNUMFLT && v->ravi_type != RAVI_TARRAYFLT || 
           vars[n] == RAVI_TNUMINT && v->ravi_type != RAVI_TARRAYINT) 
           luaX_syntaxerror(ls, "Invalid local assignment");
