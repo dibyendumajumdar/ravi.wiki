@@ -309,10 +309,121 @@ As mentioned before any variables left over in a local declaration that have not
 Assignments
 -----------
 
-Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
+Assignment statements have to be enhanced to perform similar type checks as for local declarations. Fortunately he assignment goes through the function ``luaK_storevar()`` in ``lcode.c``. A modified version of this is shown below.
 
-Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. 
+.. code :: C
 
+  void luaK_storevar (FuncState *fs, expdesc *var, expdesc *ex) {
+    switch (var->k) {
+      case VLOCAL: {
+        check_valid_store(fs, var, ex);
+        freeexp(fs, ex);
+        exp2reg(fs, ex, var->u.info);
+        return;
+      }
+      case VUPVAL: {
+        int e = luaK_exp2anyreg(fs, ex);
+        luaK_codeABC(fs, OP_SETUPVAL, e, var->u.info, 0);
+        break;
+      }
+      case VINDEXED: {
+        OpCode op = (var->u.ind.vt == VLOCAL) ? OP_SETTABLE : OP_SETTABUP;
+        if (op == OP_SETTABLE) {
+          /* table value set - if array access then use specialized versions */
+          if (var->ravi_type == RAVI_TARRAYFLT && var->u.ind.key_type == RAVI_TNUMINT)
+            op = OP_RAVI_SETTABLE_AF;
+          else if (var->ravi_type == RAVI_TARRAYINT && var->u.ind.key_type == RAVI_TNUMINT)
+            op = OP_RAVI_SETTABLE_AI;
+        }
+        int e = luaK_exp2RK(fs, ex);
+        luaK_codeABC(fs, op, var->u.ind.t, var->u.ind.idx, e);
+        break;
+      }
+      default: {
+        lua_assert(0);  /* invalid var kind to store */
+        break;
+      }
+    }
+    freeexp(fs, ex);
+  }
+
+Firstly note the call to ``check_valid_store()`` for a local variable assignment. The ``check_valid_store()`` function validates that the assignment is compatible.
+
+Secondly if the assignment is to an indexed variable, i.e., table, then we need to generate special opcodes for arrays.
+
+MOVE opcodes
+------------
+Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. This is handled in ``discharge2reg()`` function which is reproduced below.
+
+.. code :: C
+
+  static void discharge2reg (FuncState *fs, expdesc *e, int reg) {
+    luaK_dischargevars(fs, e);
+    switch (e->k) {
+      case VNIL: {
+        luaK_nil(fs, reg, 1);
+        break;
+      }
+      case VFALSE: case VTRUE: {
+        luaK_codeABC(fs, OP_LOADBOOL, reg, e->k == VTRUE, 0);
+        break;
+      }
+      case VK: {
+        luaK_codek(fs, reg, e->u.info);
+        break;
+      }
+      case VKFLT: {
+        luaK_codek(fs, reg, luaK_numberK(fs, e->u.nval));
+        break;
+      }
+      case VKINT: {
+        luaK_codek(fs, reg, luaK_intK(fs, e->u.ival));
+        break;
+      }
+      case VRELOCABLE: {
+        Instruction *pc = &getcode(fs, e);
+        SETARG_A(*pc, reg);
+        DEBUG_EXPR(raviY_printf(fs, "discharge2reg (VRELOCABLE set arg A) %e\n", e));
+        DEBUG_CODEGEN(raviY_printf(fs, "[%d]* %o ; set A to %d\n", e->u.info, *pc, reg));
+        break;
+      }
+      case VNONRELOC: {
+        if (reg != e->u.info) {
+          /* code a MOVEI or MOVEF if the target register is a local typed variable */
+          int ravi_type = raviY_get_register_typeinfo(fs, reg);
+          switch (ravi_type) {
+          case RAVI_TNUMINT:
+            luaK_codeABC(fs, OP_RAVI_MOVEI, reg, e->u.info, 0);
+            break;
+          case RAVI_TNUMFLT:
+            luaK_codeABC(fs, OP_RAVI_MOVEF, reg, e->u.info, 0);
+            break;
+          case RAVI_TARRAYINT:
+            luaK_codeABC(fs, OP_RAVI_MOVEAI, reg, e->u.info, 0);
+            break;
+          case RAVI_TARRAYFLT:
+            luaK_codeABC(fs, OP_RAVI_MOVEAF, reg, e->u.info, 0);
+            break;
+          default:
+            luaK_codeABC(fs, OP_MOVE, reg, e->u.info, 0);
+            break;
+          }
+        }
+        break;
+      }
+      default: {
+        lua_assert(e->k == VVOID || e->k == VJMP);
+        return;  /* nothing to do... */
+      }
+    }
+    e->u.info = reg;
+    e->k = VNONRELOC; 
+  }
+
+Note the handling of ``VNONRELOC`` case.
+
+Expression Parsing
+------------------
 The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Additionally invalid operations can be trapped at compile type - for example adding a numeric type to a string type.
 
 VM Enhancements
