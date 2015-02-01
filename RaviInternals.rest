@@ -233,12 +233,11 @@ The main changes compared to ``explist()`` are the calls to ``ravi_typecheck()``
 
 There are several parts to this function.
 
+Firstly if the expression is a table initializer then we need to generate specialized opcodes if the target variable is supposed to be ``int[]`` or ``double[]``. The specialized opcode sets up some information in the ``Table`` structure. The problem is that this requires us to modify ``OP_NEWTABLE`` instruction which has already been emitted. So we scan the generated instructions to find the last ``OP_NEWTABLE`` instruction that assigns to the register associated with the target variable.  
 
-In the case of simple expressions - i.e. not function calls, we check that the type of the expression matches the type of the variable. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types. Any left over variables that are not assigned values, are set to 0 if they are of int or double type, else they are set to nil as per Lua's default behavior.
+Next bit of special handling is for function calls. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types. Any left over variables that are not assigned values, are set to 0 if they are of int or double type, else they are set to nil as per Lua's default behavior.
 
 Local declarations are further complicated by the fact that until the declaration is complete the variable does not come in scope. So the type checking has to be done carefully. 
-
-Array declarations are handled by rewriting the OP_NEWTABLE instruction. When an initializer with values is present then we need to find the relevant instruction by looking for the OP_NEWTABLE instruction that assigns to the register allocated to the local variable.    
 
 Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
 
