@@ -64,13 +64,60 @@ The basic first step is to add type information to Lua. After a false start, I h
      ravitype_t ravi_type; /* RAVI change: type of the expression if known, else RAVI_TANY */
    } expdesc;
 
-Note the addition of ``ravi_type`` in two places. Firstly at the ``expdesc`` level which identifies the type of the ``expdesc``. Secondly in the `ind` structure - the ``key_type`` is used to track the type of the key that will be used to index into a table. 
+Note the addition of type information in two places. Firstly at the ``expdesc`` level which identifies the type of the ``expdesc``. Secondly in the `ind` structure - the ``key_type`` is used to track the type of the key that will be used to index into a table. 
   
 Parser Enhancements
 -------------------
 The parser needs to be enhanced to generate type specific instructions at various points. 
 
 First enhancement needed is when local variable declarations are parsed. We need to allow the type to be defined for each variable and ensure that any assignments are type-checked. This is somewhat complex process, due to the fact that assignments can be expressions involving function calls. The last function call is treated as a variable assignment - i.e. all trailing variables are assumed to be assigned values from the function call - if not the variables are set to nil by default. 
+
+The entry point for parsing a local statement is ``localstat()`` in ``lparser.c``. This function has been enhanced to parse the type annotations supported by Ravi. The modified function is shown below.
+
+::
+
+  static void localstat (LexState *ls) {
+    /* stat -> LOCAL NAME {',' NAME} ['=' explist] */
+    int nvars = 0;
+    int nexps;
+    expdesc e;
+    e.ravi_type = RAVI_TANY;
+    int vars[MAXVARS] = { 0 };
+    do {
+      /* RAVI changes start */
+      /* local name : type = value */
+      TString *name = str_checkname(ls);
+      ravitype_t tt = RAVI_TANY;
+      if (testnext(ls, ':')) {
+        TString *typename = str_checkname(ls); /* we expect a type name */
+        const char *str = getaddrstr(typename);
+        if (strcmp(str, "int") == 0)
+          tt = RAVI_TNUMINT;
+        else if (strcmp(str, "double") == 0)
+          tt = RAVI_TNUMFLT;
+        if (tt == RAVI_TNUMFLT || tt == RAVI_TNUMINT) {
+          if (testnext(ls, '[')) {
+            checknext(ls, ']');
+            tt = (tt == RAVI_TNUMFLT) ? RAVI_TARRAYFLT : RAVI_TARRAYINT;
+          }
+        }
+      }
+      new_localvar(ls, name, tt);
+      vars[nvars] = tt;
+      /* RAVI changes end */
+      nvars++;
+    } while (testnext(ls, ','));
+    if (testnext(ls, '='))
+      nexps = localvar_explist(ls, &e, vars, nvars);
+    else {
+      e.k = VVOID;
+      nexps = 0;
+    }
+    localvar_adjust_assign(ls, nvars, nexps, &e);
+    adjustlocalvars(ls, nvars);
+  }
+
+The do-while loop is responsible for parsing the variable names and the type annotations.
 
 In the case of simple expressions - i.e. not function calls, we check that the type of the expression matches the type of the variable. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types. Any left over variables that are not assigned values, are set to 0 if they are of int or double type, else they are set to nil as per Lua's default behavior.
 
