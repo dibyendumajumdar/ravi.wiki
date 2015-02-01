@@ -117,7 +117,9 @@ The entry point for parsing a local statement is ``localstat()`` in ``lparser.c`
     adjustlocalvars(ls, nvars);
   }
 
-The do-while loop is responsible for parsing the variable names and the type annotations.
+The do-while loop is responsible for parsing the variable names and the type annotations. As each variable name is parsed we detect if there is a type annotation, if and if present the type is recorded in the array ``vars``. 
+
+The next bit of change is how the expressions are handled following the ``=`` symbol. The previously built ``vars`` array is passed to a modified version of ``explist()`` called ``localvar_explist()``. This handles the parsing of expressions and then ensuring that each expression matches the type of the variable where known.
 
 In the case of simple expressions - i.e. not function calls, we check that the type of the expression matches the type of the variable. If the assignment makes a function call then we perform type coercion on return values where these values are being assigned to variables with defined types. Any left over variables that are not assigned values, are set to 0 if they are of int or double type, else they are set to nil as per Lua's default behavior.
 
