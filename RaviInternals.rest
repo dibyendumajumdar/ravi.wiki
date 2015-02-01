@@ -470,10 +470,14 @@ Additionally when arithmetic operations take place two things need to happen: a)
         generate_binarithop(fs, e1, e2, o1, o2, OP_RAVI_MULFF - OP_RAVI_ADDFF);
 
       /* todo optimize the SUB opcodes when constant is small */
-      else if (op == OP_SUB && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMFLT) {
+      else if (op == OP_SUB && 
+               e1->ravi_type == RAVI_TNUMFLT && 
+               e2->ravi_type == RAVI_TNUMFLT) {
         e1->u.info = luaK_codeABC(fs, OP_RAVI_SUBFF, 0, o1, o2); 
       }
-      else if (op == OP_SUB && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMINT) {
+      else if (op == OP_SUB && 
+               e1->ravi_type == RAVI_TNUMFLT && 
+               e2->ravi_type == RAVI_TNUMINT) {
         e1->u.info = luaK_codeABC(fs, OP_RAVI_SUBFI, 0, o1, o2); 
       }
       /* code omitted here  .... */
@@ -485,8 +489,8 @@ Additionally when arithmetic operations take place two things need to happen: a)
   #endif
       e1->k = VRELOCABLE;  /* all those operations are relocable */
       if (isbinary) {
-        if ((op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV) &&
-          e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMFLT)
+        if ((op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV) 
+          && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMFLT)
           e1->ravi_type = RAVI_TNUMFLT;
         else if ((op == OP_ADD || op == OP_SUB || op == OP_MUL || op == OP_DIV) 
           && e1->ravi_type == RAVI_TNUMFLT && e2->ravi_type == RAVI_TNUMINT)
@@ -530,15 +534,18 @@ When expression reference indexed variables, i.e., tables, we need to emit speci
         if (e->u.ind.vt == VLOCAL) {  /* 't' is in a register? */
           freereg(fs, e->u.ind.t);
           /* table access - set specialized op codes if array types are detected */
-          if (e->ravi_type == RAVI_TARRAYFLT && e->u.ind.key_type == RAVI_TNUMINT)
+          if (e->ravi_type == RAVI_TARRAYFLT && 
+              e->u.ind.key_type == RAVI_TNUMINT)
             op = OP_RAVI_GETTABLE_AF;
-          else if (e->ravi_type == RAVI_TARRAYINT && e->u.ind.key_type == RAVI_TNUMINT)
+          else if (e->ravi_type == RAVI_TARRAYINT && 
+                   e->u.ind.key_type == RAVI_TNUMINT)
             op = OP_RAVI_GETTABLE_AI;
           else
             op = OP_GETTABLE;
           if (e->ravi_type == RAVI_TARRAYFLT || e->ravi_type == RAVI_TARRAYINT)
             /* set the type of resulting expression */
-            e->ravi_type = e->ravi_type == RAVI_TARRAYFLT ? RAVI_TNUMFLT : RAVI_TNUMINT;
+            e->ravi_type = e->ravi_type == RAVI_TARRAYFLT ? 
+                             RAVI_TNUMFLT : RAVI_TNUMINT;
         }
         e->u.info = luaK_codeABC(fs, op, 0, e->u.ind.t, e->u.ind.idx);
         e->k = VRELOCABLE;
