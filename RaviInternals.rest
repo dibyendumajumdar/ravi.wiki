@@ -8,7 +8,7 @@ Type Information
 ----------------
 The basic first step is to add type information to Lua. After a false start, I have done following:
 
-1. As the parser progresses it creates a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure in ``lobject.h`` to hold type information.
+As the parser progresses it creates a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure in ``lobject.h`` to hold type information.
 
 ::
 
@@ -42,7 +42,7 @@ The basic first step is to add type information to Lua. After a false start, I h
     ravitype_t ravi_type; /* RAVI type of the variable - RAVI_TANY if unknown */
   } LocVar;
 
-2. The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. I have enhanced the ``expdesc`` structure to hold the type of an expression.  
+The ``expdesc`` structure is used by the parser to hold nodes in the expression tree. I have enhanced the ``expdesc`` structure to hold the type of an expression.  
 
 ::
 
