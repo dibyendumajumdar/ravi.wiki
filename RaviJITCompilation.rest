@@ -1,0 +1,15 @@
+========================
+JIT Compilation for Ravi
+========================
+
+Introduction
+------------
+Lua's performance is pretty good as an interpreter. To get real performance improvements we need to switch paradigms and get into JIT compilation. One of the main goals of the optional typing in Ravi is to allow better JIT code generation as type information can be exploited. It is also to allow a more conventional JIT compiler rather than the high-tech trace compilers used in Luajit.
+
+Approach
+--------
+Primary reason for Ravi's existence is that it needs to be implemented using technology that does not require us writing assembly language code for each platform. The other goal is to allow long term support and maintainability of the JIT compiler. Given these considerations my current plan is to use LLVM as the JIT compilation framework.
+
+Status
+------
+Project kicked off Feb 2015. I am new to this so progress will be slow and painful. I would like to get this compiler built and working by first half of 2015.
