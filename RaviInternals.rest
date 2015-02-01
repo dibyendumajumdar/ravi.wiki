@@ -262,7 +262,47 @@ Note that any left over variables that are not assigned values, are set to 0 if 
 
 Finally the last case is when the target variable is ``int`` or ``double`` and the expression is a table / array access. In this case we check that the table is of required type.
 
-Local declarations are further complicated by the fact that until the declaration is complete the variable does not come in scope. So the type checking has to be done carefully. 
+Note that local declarations are further complicated by the fact that until the declaration is complete the variable does not come in scope. So the type checking has to be done carefully. 
+
+The ``localvar_adjust_assign()`` function referred to above is shown below.
+
+.. code :: C
+
+  static void localvar_adjust_assign(LexState *ls, int nvars, int nexps, expdesc *e) {
+    FuncState *fs = ls->fs;
+    int extra = nvars - nexps;
+    if (hasmultret(e->k)) {
+      extra++;  /* includes call itself */
+      if (extra < 0) extra = 0;
+      /* following adjusts the C operand in the OP_CALL instruction */
+      luaK_setreturns(fs, e, extra);  /* last exp. provides the difference */
+  #if RAVI_ENABLED
+      /* Since we did not know how many return values to process in localvar_explist() we
+      * need to add instructions for type coercions at this stage for any remaining
+      * variables
+      */
+      ravi_coercetype(ls, e, extra);
+  #endif
+      if (extra > 1) luaK_reserveregs(fs, extra - 1);
+    }
+    else {
+      if (e->k != VVOID) luaK_exp2nextreg(fs, e);  /* close last expression */
+      if (extra > 0) {
+        int reg = fs->freereg;
+        luaK_reserveregs(fs, extra);
+        /* RAVI TODO for typed variables we should not set to nil? */
+        luaK_nil(fs, reg, extra);
+  #if RAVI_ENABLED
+        /* typed variables that are primitives cannot be set to nil so 
+         * we need to emit instructions to initialise them to default values 
+         */
+        ravi_setzero(fs, reg, extra);
+  #endif
+      }
+    }
+  }
+
+As mentioned before any variables left over in a local declaration that have not been assigned values must be set to default values appropriate for the type. In the case of trailing values returned by a function call we need to coerce the values to the required types. All this is done in the ``localvar_adjust_assign()`` function above.
 
 Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
 
