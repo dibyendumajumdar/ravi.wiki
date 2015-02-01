@@ -327,12 +327,15 @@ Assignment statements have to be enhanced to perform similar type checks as for 
         break;
       }
       case VINDEXED: {
-        OpCode op = (var->u.ind.vt == VLOCAL) ? OP_SETTABLE : OP_SETTABUP;
+        OpCode op = (var->u.ind.vt == VLOCAL) ? 
+                       OP_SETTABLE : OP_SETTABUP;
         if (op == OP_SETTABLE) {
           /* table value set - if array access then use specialized versions */
-          if (var->ravi_type == RAVI_TARRAYFLT && var->u.ind.key_type == RAVI_TNUMINT)
+          if (var->ravi_type == RAVI_TARRAYFLT && 
+              var->u.ind.key_type == RAVI_TNUMINT)
             op = OP_RAVI_SETTABLE_AF;
-          else if (var->ravi_type == RAVI_TARRAYINT && var->u.ind.key_type == RAVI_TNUMINT)
+          else if (var->ravi_type == RAVI_TARRAYINT && 
+                   var->u.ind.key_type == RAVI_TNUMINT)
             op = OP_RAVI_SETTABLE_AI;
         }
         int e = luaK_exp2RK(fs, ex);
