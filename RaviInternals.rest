@@ -306,8 +306,6 @@ Note that any left over variables that are not assigned values, are set to 0 if 
 
 Finally the last case is when the target variable is ``int`` or ``double`` and the expression is a table / array access. In this case we check that the table is of required type.
 
-Note that local declarations are further complicated by the fact that until the declaration is complete the variable does not come in scope. So the type checking has to be done carefully. 
-
 The ``localvar_adjust_assign()`` function referred to above is shown below.
 
 .. code :: C
@@ -347,6 +345,108 @@ The ``localvar_adjust_assign()`` function referred to above is shown below.
   }
 
 As mentioned before any variables left over in a local declaration that have not been assigned values must be set to default values appropriate for the type. In the case of trailing values returned by a function call we need to coerce the values to the required types. All this is done in the ``localvar_adjust_assign()`` function above.
+
+Note that local declarations have a complication that until the declaration is complete the variable does not come in scope. So we have to be careful when we wish to map from a register to the local variable declaration as this mapping is only available after the variable is activated. Couple of helper routines are shown below. 
+
+.. code :: C
+
+  /* translate from local register to local variable index
+   */
+  static int register_to_locvar_index(FuncState *fs, int reg) {
+    int idx;
+    lua_assert(reg >= 0 && (fs->firstlocal + reg) < fs->ls->dyd->actvar.n);
+    /* Get the LocVar associated with the register */
+    idx = fs->ls->dyd->actvar.arr[fs->firstlocal + reg].idx;
+    lua_assert(idx < fs->nlocvars);
+    return idx;
+  }
+
+  /* get type of a register - if the register is not allocated
+   * to an active local variable, then return RAVI_TANY else
+   * return the type associated with the variable.
+   * This is a RAVI function
+   */
+  ravitype_t raviY_get_register_typeinfo(FuncState *fs, int reg) {
+    int idx; 
+    LocVar *v;
+    if (reg < 0 || reg >= fs->nactvar || (fs->firstlocal + reg) >= fs->ls->dyd->actvar.n)
+      return RAVI_TANY;
+    /* Get the LocVar associated with the register */
+    idx = fs->ls->dyd->actvar.arr[fs->firstlocal + reg].idx;
+    lua_assert(idx < fs->nlocvars);
+    v = &fs->f->locvars[idx];
+    /* Variable in scope so return the type if we know it */
+    return v->ravi_type;
+  }
+
+Note the use of ``register_to_localvar_index()`` in functions below.
+
+.. code :: C
+
+  /* Generate instructions for converting types 
+   * This is needed post a function call to handle
+   * variable number of return values
+   * n = number of return values to adjust 
+   */
+  static void ravi_coercetype(LexState *ls, expdesc *v, int n)
+  {
+    if (v->k != VCALL || n <= 0) return;
+    /* For local variable declarations that call functions e.g.
+    * local i = func()
+    * Lua ensures that the function returns values to register 
+    * assigned to variable and above so that no separate 
+    * OP_MOVE instruction is necessary. So that means that
+    * we need to coerce the return values in situ.
+    */
+    /* Obtain the instruction for OP_CALL */
+    Instruction *pc = &getcode(ls->fs, v); 
+    lua_assert(GET_OPCODE(*pc) == OP_CALL);
+    int a = GETARG_A(*pc); /* function return values will be placed 
+                              from register pointed by A and upwards */
+    /* all return values that are going to be assigned 
+     to typed local vars must be converted to the correct type */
+    int i;
+    for (i = a + 1; i < a + n; i++) {
+      /* Since this is called when parsing local statements the 
+       * variable may not yet have a register assigned to it 
+       * so we can't use raviY_get_register_typeinfo()
+       * here. Instead we need to check the variable definition - so we 
+       * first convert from local register to variable index.
+       */
+      int idx = register_to_locvar_index(ls->fs, i);
+      /* get variable's type */
+      ravitype_t ravi_type = ls->fs->f->locvars[idx].ravi_type;  
+      /* do we need to convert ? */
+      if (ravi_type == RAVI_TNUMFLT || ravi_type == RAVI_TNUMINT)
+        /* code an instruction to convert in place */
+        luaK_codeABC(ls->fs, ravi_type == RAVI_TNUMFLT ? 
+                     OP_RAVI_TOFLT : OP_RAVI_TOINT, i, 0, 0);
+      else if (ravi_type == RAVI_TARRAYINT || ravi_type == RAVI_TARRAYFLT)
+        luaK_codeABC(ls->fs, ravi_type == RAVI_TARRAYINT ? 
+                     OP_RAVI_TOARRAYI : OP_RAVI_TOARRAYF, i, 0, 0);
+    }
+  }
+
+  static void ravi_setzero(FuncState *fs, int from, int n) {
+    int last = from + n - 1;  /* last register to set nil */
+    int i;
+    for (i = from; i <= last; i++) {
+      /* Since this is called when parsing local statements 
+       * the variable may not yet have a register assigned to 
+       * it so we can't use raviY_get_register_typeinfo()
+       * here. Instead we need to check the variable definition - so we
+       * first convert from local register to variable index.
+       */
+      int idx = register_to_locvar_index(fs, i);
+      /* get variable's type */   
+      ravitype_t ravi_type = fs->f->locvars[idx].ravi_type;  
+      /* do we need to convert ? */
+      if (ravi_type == RAVI_TNUMFLT || ravi_type == RAVI_TNUMINT)
+        /* code an instruction to convert in place */
+        luaK_codeABC(fs, ravi_type == RAVI_TNUMFLT ? 
+           OP_RAVI_LOADFZ : OP_RAVI_LOADIZ, i, 0, 0);
+    }
+  }
 
 Assignments
 -----------
