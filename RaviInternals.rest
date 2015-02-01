@@ -5,7 +5,7 @@ Ravi Implementation Details
 As I progress with Ravi I will document the design and implementation details here.
 
 Type Information
-----------------
+================
 The basic first step is to add type information to Lua. After a false start, I have done following:
 
 As the parser progresses it creates a vector of ``LocVar`` for each function containing a list of local variables. I have enhanced ``LocVar`` structure in ``lobject.h`` to hold type information.
@@ -86,9 +86,11 @@ The table structure has been enhanced to hold additional information for array u
 
 
 Parser Enhancements
--------------------
+===================
 The parser needs to be enhanced to generate type specific instructions at various points. 
 
+Local Variable Declarations
+---------------------------
 First enhancement needed is when local variable declarations are parsed. We need to allow the type to be defined for each variable and ensure that any assignments are type-checked. This is somewhat complex process, due to the fact that assignments can be expressions involving function calls. The last function call is treated as a variable assignment - i.e. all trailing variables are assumed to be assigned values from the function call - if not the variables are set to nil by default. 
 
 The entry point for parsing a local statement is ``localstat()`` in ``lparser.c``. This function has been enhanced to parse the type annotations supported by Ravi. The modified function is shown below.
@@ -304,6 +306,9 @@ The ``localvar_adjust_assign()`` function referred to above is shown below.
 
 As mentioned before any variables left over in a local declaration that have not been assigned values must be set to default values appropriate for the type. In the case of trailing values returned by a function call we need to coerce the values to the required types. All this is done in the ``localvar_adjust_assign()`` function above.
 
+Assignments
+-----------
+
 Assignment statements have to be enhanced to perform similar type checks as for local declarations. 
 
 Any ``MOVE`` instructions must be modified so that if the target is register that hosts a variable of known type then we need to generate special instructions that do a type conversion during the move. 
@@ -311,7 +316,7 @@ Any ``MOVE`` instructions must be modified so that if the target is register tha
 The expression evaluation process must be modified so that type information is retained and flows through as the parser evaluates the expression. This involves ensuring that the type information is passed through as the parser modifies, reuses, creates new ``expdesc`` objects. Additionally invalid operations can be trapped at compile type - for example adding a numeric type to a string type.
 
 VM Enhancements
----------------
+===============
 A number of new opcodes are introduced to allow type specific operations.
 
 Currently there are specialized versions of ``ADD``, ``SUB``, ``MUL`` and ``DIV`` operations. This will be extended to cover additional operators such as ``IDIV``.
