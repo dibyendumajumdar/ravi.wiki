@@ -18,3 +18,13 @@ Preparing for LLVM
 ------------------
 I am using Windows as my primary development platform but I also test on Linux using a VM. The first step appears to be to build LLVM from source as the only binary distribution is for CLANG. 
 
+I am using LLVM 3.5.1 release at present. I downloaded the source archive, uncompressed and using CMake GUI created the build configuration. Only item I changed ``CMAKE_INSTALL_PREFIX`` which I set to c:\LLVM.
+
+Then after modifying Ravi's ``CMakeLists.txt`` I invoked the cmake config as follows:
+
+::
+
+  C:\github\ravi\build>cmake -DLLVM_DIR=c:\LLVM -G "Visual Studio 12 Win64" ..
+
+
+
