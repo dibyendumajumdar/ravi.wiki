@@ -12,4 +12,9 @@ Primary reason for Ravi's existence is that it needs to be implemented using tec
 
 Status
 ------
-Project kicked off Feb 2015. I am new to this so progress will be slow and painful. I would like to get this compiler built and working by first half of 2015.
+Project kicked off Feb 2015. I am new to this so progress will be slow and painful. I would like to get this compiler built and working by first half of 2015. As I make progress I will document the results here.
+
+Preparing for LLVM
+------------------
+I am using Windows as my primary development platform but I also test on Linux using a VM. The first step appears to be to build LLVM from source as the only binary distribution is for CLANG. 
+
