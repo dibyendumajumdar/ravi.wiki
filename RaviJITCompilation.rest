@@ -30,7 +30,7 @@ After modifying Ravi's ``CMakeLists.txt`` I invoked the cmake config as follows:
 
 Creating Lua Structure Mappings
 -------------------------------
-One of the first tasks appears to be to map Lua structures to LLVM type definitions. Here is an example of how the `GCObject` structure may be mapped:
+One of the first tasks appears to be to map Lua structures to LLVM type definitions. Here is an example of how the ``GCObject`` structure may be mapped:
 
 .. code :: C++
 
