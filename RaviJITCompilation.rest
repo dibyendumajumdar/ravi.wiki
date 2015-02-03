@@ -28,3 +28,6 @@ Then after modifying Ravi's ``CMakeLists.txt`` I invoked the cmake config as fol
 
 
 
+Links
+-----
+* `Mapping High Level Constructs to LLVM IR<http://llvm.lyngvig.org/Articles/Mapping-High-Level-Constructs-to-LLVM-IR>`_
