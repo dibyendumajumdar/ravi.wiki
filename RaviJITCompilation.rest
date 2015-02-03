@@ -32,7 +32,7 @@ Creating Lua Structure Mappings
 -------------------------------
 One of the first tasks appears to be to map Lua structures to LLVM type definitions. Here is an example of how the `GCObject` structure may be mapped:
 
-.. code :: CXX
+.. code :: C++
 
   /* create a GCObject structure as defined in lobject.h */
   llvm::StructType *myt = llvm::StructType::create(context, "RaviGCObject");
