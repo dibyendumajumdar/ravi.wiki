@@ -20,12 +20,28 @@ I am using Windows as my primary development platform but I also test on Linux u
 
 I am using LLVM 3.5.1 release at present. I downloaded the source archive, uncompressed and using CMake GUI created the build configuration. Only item I changed ``CMAKE_INSTALL_PREFIX`` which I set to c:\LLVM.
 
-Then after modifying Ravi's ``CMakeLists.txt`` I invoked the cmake config as follows:
+Note: I had to build the Release version for Ravi to link properly.
+
+After modifying Ravi's ``CMakeLists.txt`` I invoked the cmake config as follows:
 
 ::
 
-  C:\github\ravi\build>cmake -DLLVM_DIR=c:\LLVM -G "Visual Studio 12 Win64" ..
+  C:\github\ravi\build>cmake -DLLVM_DIR=c:\LLVM\share\llvm\cmake -G "Visual Studio 12 Win64" ..
 
+Creating Lua Structure Mappings
+-------------------------------
+One of the first tasks appears to be to map Lua structures to LLVM type definitions. Here is an example of how the `GCObject` structure may be mapped:
+
+.. code :: CXX
+
+  /* create a GCObject structure as defined in lobject.h */
+  llvm::StructType *myt = llvm::StructType::create(context, "RaviGCObject");
+  llvm::PointerType *pmyt = llvm::PointerType::get(myt, 0);
+  std::vector<llvm::Type *> elements;
+  elements.push_back(pmyt);
+  elements.push_back(llvm::Type::getInt8Ty(context));
+  elements.push_back(llvm::Type::getInt8Ty(context));
+  myt->setBody(elements);
 
 
 Links
