@@ -28,7 +28,15 @@ After modifying Ravi's ``CMakeLists.txt`` I invoked the cmake config as follows:
 
   C:\github\ravi\build>cmake -DLLVM_DIR=c:\LLVM\share\llvm\cmake -G "Visual Studio 12 Win64" ..
 
-I am still working on the Linux build.
+On Ubuntu I found that the official LLVM distributions don't work with CMake. The CMake config files appear to be broken.
+
+So I ended up downloading and building LLVM 3.5.1 from source and that worked. I used the same approach as on Windows - i.e., set ``CMAKE_INSTALL_PREFIX`` using ``cmake-gui`` and that was about it.
+
+The command to create makefiles was as follows:
+
+::
+
+  cmake -DLLVM_DIR=/home/user/LLVM/share/llvm/cmake -DCMAKE_BUILD_TYPE=Release -G "Unix Makefiles" ..
 
 Creating Lua Structure Mappings
 -------------------------------
