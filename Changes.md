@@ -1,5 +1,8 @@
 # Change Log
 
+### 4-Feb-2015
+LLVM is now a dependency of the build process.
+
 ### 29-Jan-2015
 Removed some arithmetic operators as they were redundant. Added ADDFIRN and ADDIIRN for when the constant is small and can be set to operand C. More such cleanup needed for SUB & MUL operators.
 
