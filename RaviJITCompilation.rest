@@ -66,3 +66,4 @@ Curiously LLVM docs do not say much about how memory should be managed. I am sti
 Links
 -----
 * `Mapping High Level Constructs to LLVM IR <http://llvm.lyngvig.org/Articles/Mapping-High-Level-Constructs-to-LLVM-IR>`_
+* `IRBuilder Sample <https://github.com/eliben/llvm-clang-samples/blob/master/src_llvm/experimental/build_llvm_ir.cpp>`_
