@@ -1,5 +1,8 @@
 # Change Log
 
+### 7-Feb-2015
+Created some basic structures for LLVM interface. 
+
 ### 4-Feb-2015
 LLVM is now a dependency of the build process.
 
