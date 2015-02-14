@@ -1,5 +1,8 @@
 # Change Log
 
+### 13-Feb-2015
+Checked in LLVM type definitions for major Lua structures that will need to be used by the JITed code.
+
 ### 7-Feb-2015
 Created some basic structures for LLVM interface. 
 
