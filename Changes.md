@@ -1,5 +1,8 @@
 # Change Log
 
+### 21-Feb-2015
+Implemented LLVM code generation for OP_LOADK, OP_RETURN, OP_LT, OP_LE, OP_EQ, OP_JMP. A function with only these instructions is compiled before execution provided it was called from OP_CALL instruction in lvm.c.
+
 ### 13-Feb-2015
 Checked in LLVM type definitions for major Lua structures that will need to be used by the JITed code.
 
