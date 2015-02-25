@@ -1,4 +1,6 @@
 # Change Log
+### 24-Feb-2015
+Added tbaa decorations in LLVM IR to allow better optimization.
 
 ### 21-Feb-2015
 Implemented LLVM code generation for OP_LOADK, OP_RETURN, OP_LT, OP_LE, OP_EQ, OP_JMP. A function with only these instructions is compiled before execution provided it was called from OP_CALL instruction in lvm.c.
