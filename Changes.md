@@ -1,4 +1,7 @@
 # Change Log
+### 28-Feb-2015
+Checked in implementation of FORPREP opcode in LLVM; reorganised some of the LLVM generation code
+
 ### 24-Feb-2015
 Added tbaa decorations in LLVM IR to allow better optimization.
 
