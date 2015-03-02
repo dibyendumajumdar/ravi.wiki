@@ -1,4 +1,7 @@
 # Change Log
+### 1-Mar-2015
+Checked in implementation of OP_FORPREP, OP_FORLOOP and OP_MOVE in LLVM. Added simple forloop benchmark.
+
 ### 28-Feb-2015
 Checked in implementation of FORPREP opcode in LLVM; reorganised some of the LLVM generation code
 
