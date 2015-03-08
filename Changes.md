@@ -1,4 +1,7 @@
 # Change Log
+### 8-Mar-2015
+Several more op codes added. Plus an API added for compiling functions.
+
 ### 1-Mar-2015
 Checked in implementation of OP_FORPREP, OP_FORLOOP and OP_MOVE in LLVM. Added simple forloop benchmark.
 
