@@ -1,4 +1,50 @@
 # Change Log
+
+### 1-May-2015 
+Updated to build with LLVM 3.7
+
+### 28-Apr-2015
+Added ability to dump out the assembly code
+
+### 26-Apr-20115
+Added options for better control of auto compilation
+
+### 24-Apr-2015
+Added MAC OS X as a supported platform
+
+### 20-Apr-2015
+Restricted JIT execution to main thread to enable coroutines to work in interpreted mode
+
+### 17-Apr-2015
+Revised tbaa metadata to use struct path nodes consistently
+
+### 14-Apr-2015
+Added support for Ravi arrays in pairs() and ipairs()
+
+### 12-Apr-2015
+Implemented new opcodes to enable typed checking of upvalue operations
+
+### 9-Apr-2015
+Implemented faster version of fornum loop when index is integer and step is a positive constant
+
+### 4-Apr-2015
+Added API to control JIT optimisation levels
+
+### 3-Apr-2015
+Implemented OP_RAVI_TOARRAY? and OP_RAVI_MOVEA? opcodes in LLVM
+
+### 30-Mar-2015
+Implemented OP_RAVI_SETTABLE_A? and OP_RAVI_GETTABLE_A? in LLVM
+
+### 28-Mar-2015
+Implemented OP-CLOSURE, OP_CONCAT and OP_VARARG in LLVM
+
+### 27-Mar-2015
+Implemented OP_LOADKX, OP_SELF in LLVM
+
+### 26-Mar-2015 
+Implemented OP_SETUPVAL and OP_SETUPTAB in LLVM
+
 ### 8-Mar-2015
 Several more op codes added. Plus an API added for compiling functions.
 
