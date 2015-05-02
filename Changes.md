@@ -45,6 +45,30 @@ Implemented OP_LOADKX, OP_SELF in LLVM
 ### 26-Mar-2015 
 Implemented OP_SETUPVAL and OP_SETUPTAB in LLVM
 
+### 25-Mar-2015
+Implemented OP_POW, OP_UNM in LLVM
+
+### 24-Mar-2015
+Implemented OP_LEN in LLVM
+
+### 23-Mar-2015
+Implemented OP_IDIV, OP_NOT and OP_MOD in LLVM
+
+### 21-Mar-2015
+Implemented OP_TFORCALL and OP_TFORLOOP in LLVM
+
+### 20-Mar-2015
+Implemented OP_NEWTABLE, OP_SELIST and OP_TAILCALL in LLVM
+
+### 18-Mar-2015
+Implemented OP_RAVI_NEWARRAY?, OP_GETUPVAL, OP_GETTABUP in LLVM
+
+### 15-Mar-2015
+Implemented OP_DIV, OP_ADD, OP_SUB, and OP_MUL in LLVM
+
+### 12-Mar-2015
+Implemented OP_TEST and OP_TESTSET in LLVM
+
 ### 8-Mar-2015
 Several more op codes added. Plus an API added for compiling functions.
 
