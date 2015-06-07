@@ -1,5 +1,17 @@
 ### GCC 5.1
 
+To be able to build gcc a number of packages had to be installed first
+
+* m4
+* flex
+* libsigsegv2
+* libfl-dev
+* libmpc-dev
+* libgmpxx4ldbl
+* libgmp-dev
+* libmpfr-dev
+
+
 ../gcc-5.1.0/configure --prefix=/home/dylan/local --enable-host-shared --enable-languages=jit --disable-bootstrap --disable-multilib
 
 
