@@ -1,6 +1,6 @@
 ### GCC 5.1
 
-    ../gcc-5.1.0/configure --prefix=/home/dylan/local --enable-host-shared --enable-languages=jit --disable-bootstrap --disable-multilib
+../gcc-5.1.0/configure --prefix=/home/dylan/local --enable-host-shared --enable-languages=jit --disable-bootstrap --disable-multilib
 
 
 ### Cmake build examples
