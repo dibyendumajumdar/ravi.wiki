@@ -6,6 +6,8 @@ Installation: http://msys2.github.io/
 
 Additional instructions: http://sourceforge.net/p/msys2/wiki/MSYS2%20installation/
 
+Wiki: http://sourceforge.net/p/msys2/wiki/Home/
+
 To install GCC toolchain:
  
     $ pacman -S mingw-w64-x86_64-toolchain
