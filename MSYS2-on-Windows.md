@@ -11,3 +11,4 @@ To install GCC toolchain:
     $ pacman -S mingw-w64-x86_64-toolchain
 
 
+Name of make command: mingw32-make.exe
