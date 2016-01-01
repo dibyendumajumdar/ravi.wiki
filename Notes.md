@@ -1,3 +1,10 @@
+### ASAN
+To get symbolic information (source file, line number) in stack dump when ASAN detects a problem, following options need to be set:
+
+```
+export ASAN_SYMBOLIZER_PATH=/home/dylan/LLVM/bin/llvm-symbolizer
+export ASAN_OPTIONS=symbolize=1
+```
 ### GCC 5.1
 
 To be able to build gcc a number of packages had to be installed first
