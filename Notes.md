@@ -5,6 +5,12 @@ To get symbolic information (source file, line number) in stack dump when ASAN d
 export ASAN_SYMBOLIZER_PATH=$HOME/LLVM/bin/llvm-symbolizer
 export ASAN_OPTIONS=symbolize=1
 ```
+
+To get verbose output from ASAN run with:
+```
+ASAN_OPTONS=verbosity=1 ../buildllvmd/ravi -e"_port=1" all.lua
+```
+
 ### GCC 5.1
 
 To be able to build gcc a number of packages had to be installed first
