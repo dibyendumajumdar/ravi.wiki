@@ -33,3 +33,7 @@ To be able to build gcc a number of packages had to be installed first
 cmake -DCMAKE_INSTALL_PREFIX=c:\LLVM -DLLVM_TARGETS_TO_BUILD="X86" -G "Visual Studio 12 Win64" ..
 
 cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/Users/dylan/LLVM -DLLVM_TARGETS_TO_BUILD="X86" ..
+
+C:\d\llvm-3.8.1.src\build32>cmake -DCMAKE_INSTALL_PREFIX=c:\d\LLVM37_32 -DLLVM_TARGETS_TO_BUILD="X86" -G "Visual Studio 14" -DCMAKE_BUILD_TYPE=Release ..
+
+C:\d\llvm-3.8.1.src\build32>cmake -DCMAKE_INSTALL_PREFIX=c:\d\LLVM37 -DLLVM_TARGETS_TO_BUILD="X86" -G "Visual Studio 14 Win64" -DCMAKE_BUILD_TYPE=Release ..
