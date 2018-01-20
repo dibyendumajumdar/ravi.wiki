@@ -1,6 +1,12 @@
 ### Lua Type codes
 
 ```
+
+** tags for Tagged Values have the following use of bits:
+** bits 0-3: actual tag (a LUA_T* value)
+** bits 4-5: variant bits
+** bit 6: whether value is collectable
+
 LUA_TNIL             0                              0000 0000
 LUA_TBOOLEAN         1                              0000 0001
 LUA_TLIGHTUSERDATA   2                              0000 0010
