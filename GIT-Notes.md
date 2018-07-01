@@ -1,6 +1,5 @@
 These are notes to myself:
 
-
 * To create a branch
 
       ```
