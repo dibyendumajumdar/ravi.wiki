@@ -3,11 +3,12 @@
 Following are must-have goals for release 1.0:
 
 * Complete the implementation of new OMR JIT
-* Proper user manual and documentation for Ravi
-* Complete the Ravi-Distro documentation 
+* Create user manual and documentation for Ravi
+* Finalize the bytecode names
 
 # Subsequent releases
 
+* Complete the Ravi-Distro documentation 
 * Fast C call implementation to cover some of the built-ins including slice
 * Refactor array types to make them more like userdata structure
 * Implement the removal of string arithmetic to string metatable as per Lua 5.4
