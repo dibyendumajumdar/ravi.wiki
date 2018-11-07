@@ -7,6 +7,7 @@ Following are must-have goals for release 1.0:
 * Finalize the bytecode names - DONE
 * Finalize the public C api
 * Implement the removal of string arithmetic to string metatable as per Lua 5.4 - DONE
+* Enable ability to create / compile C functions using dmr_C, and document the api
 
 # Subsequent releases
 
