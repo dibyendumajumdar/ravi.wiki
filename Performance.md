@@ -40,3 +40,18 @@ e) sieve: 18.32 secs
 
 All tests use type-annotations in Ravi.
 All tests were done on RHEL 7.7 running on Xeon X86-64.
+
+binarytrees (21) 78.47 95.56
+matmul1 11.3 13.72
+matmul1_ravi 8.3
+matmul1_ravi MIR 2.49
+fannkuchen (11) 19.89 24.37
+fannkuchen.ravi 15.56
+fannkuchen.ravi MIR 5.43
+sieve.lua 23.46 24.7
+sieve.ravi 19.66
+sieve.ravi MIR 8.52
+mandel1.lua (4000) 10.29 12.18
+mandel1.ravi 7.87
+mandel1.ravi (MIR) 2.52
+
