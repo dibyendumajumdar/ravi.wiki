@@ -1,6 +1,8 @@
 ## RedHat
 
+```
 export LD_PRELOAD=/usr/lib64/libasan.so.5
+```
 
 ## Ubuntu (outdated)
 
