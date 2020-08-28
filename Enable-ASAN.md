@@ -1,3 +1,9 @@
+## RedHat
+
+export LD_PRELOAD=/usr/lib64/libasan.so.5
+
+## Ubuntu (outdated)
+
 To get symbolic information (source file, line number) in stack dump when ASAN detects a problem, following options need to be set:
 
 ```
